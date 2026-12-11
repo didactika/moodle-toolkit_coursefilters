@@ -1,0 +1,57 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template tool_coursefilters/modulefilters
+    Handles the different visual course modules filters.
+}}
+{{^is_replace_name}}
+    <div class="custom-embed mt-2 module-filters-spawn"
+         style="grid-column: 2; width: 100%; max-width: {{{width}}}; {{{margin}}};">
+
+        {{#is_preview}}
+            <div style="width: 100%; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1); position: relative; background: #000; cursor: pointer;"
+                 onclick="var link = this.closest('.activity-grid, .activity-item, .activityinstance, .activity, li').querySelector('a.aalink, a'); if(link) { link.click(); }">
+                <img src="{{{content}}}" alt="Preview" style="width: 100%; display: block;">
+            </div>
+        {{/is_preview}}
+
+        {{#is_html}}
+            <div style="cursor: pointer;"
+                 onclick="var link = this.closest('.activity-grid, .activity-item, .activityinstance, .activity, li').querySelector('a.aalink, a'); if(link) { link.click(); }">
+                {{{content}}}
+            </div>
+        {{/is_html}}
+
+        {{#is_iframe}}
+            <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; max-width: 100%; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); {{^ignore_display}}cursor: pointer;{{/ignore_display}}"
+                {{#ignore_display}}
+                 onmouseenter="if(!this.dataset.viewed){ var link = this.closest('.activity-grid, .activity-item, .activityinstance, .activity, li').querySelector('a.aalink, a'); if(link && link.href){ fetch(link.href); this.dataset.viewed = true; } }"
+                 ontouchstart="if(!this.dataset.viewed){ var link = this.closest('.activity-grid, .activity-item, .activityinstance, .activity, li').querySelector('a.aalink, a'); if(link && link.href){ fetch(link.href); this.dataset.viewed = true; } }"
+                {{/ignore_display}}>
+                <iframe src="{{{content}}}"
+                        style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen>
+                </iframe>
+                {{^ignore_display}}
+                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; background: transparent;"
+                         onclick="var link = this.closest('.activity-grid, .activity-item, .activityinstance, .activity, li').querySelector('a.aalink, a'); if(link) { link.click(); }"></div>
+                {{/ignore_display}}
+            </div>
+        {{/is_iframe}}
+    </div>
+{{/is_replace_name}}
