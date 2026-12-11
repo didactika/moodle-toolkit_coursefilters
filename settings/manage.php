@@ -39,12 +39,25 @@ if (!\format_toolkit\features\feature_manager::handle_feature_status(
 
 admin_externalpage_setup('tool_coursefilters');
 $PAGE->set_pagetype('admin-setting-tool_coursefilters');
+$PAGE->requires->js_call_amd('format_toolkit/table_reorder', 'init');
 
 $action = optional_param('action', '', PARAM_ALPHANUMEXT);
 $id = optional_param('id', 0, PARAM_INT);
 $ids = optional_param_array('ids', [], PARAM_INT);
 
 $manageurl = new moodle_url('/course/format/toolkit/tool/coursefilters/settings/manage.php');
+
+if (optional_param('reorder_filters', 0, PARAM_BOOL)) {
+    require_sesskey();
+    $order = array_values(optional_param_array('order', [], PARAM_INT));
+    manager::reorder_filters($order);
+    if (optional_param('ajax', 0, PARAM_BOOL)) {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['status' => 'ok']);
+        exit;
+    }
+    redirect($manageurl);
+}
 
 if ($action) {
     require_sesskey();
@@ -60,9 +73,6 @@ if ($action) {
     } else if ($action === 'toggle' && $id) {
         manager::toggle_filter_status($id);
         redirect($manageurl, get_string('changessaved'), null, \core\output\notification::NOTIFY_SUCCESS);
-    } else if (($action === 'moveup' || $action === 'movedown') && $id) {
-        manager::move_filter_priority($id, $action);
-        redirect($manageurl);
     } else if ($action === 'bulk_delete' && !empty($ids)) {
         foreach ($ids as $bulkid) {
             manager::delete_filter($bulkid);
@@ -183,8 +193,9 @@ if (empty($filters)) {
     $empty .= html_writer::end_tag('section');
     echo $empty;
 } else {
-    $confirmbulkmsg = addslashes_js(
-        \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:deletecheckbulk')
+    $confirmbulkmsg = \format_toolkit\features\lang_manager::get_string(
+        'tool_coursefilters',
+        'course_modules_filters:deletecheckbulk'
     );
 
     echo html_writer::start_tag('section', ['class' => 'card']);
@@ -241,11 +252,27 @@ if (empty($filters)) {
             'name' => 'action',
             'value' => 'bulk_delete',
             'class' => 'btn btn-sm btn-danger d-inline-flex align-items-center',
-            'onclick' => "return confirm('{$confirmbulkmsg}');",
+            'data-modal' => 'confirmation',
+            'data-modal-type' => 'delete',
+            'data-modal-title' => get_string('confirm', 'core'),
+            'data-modal-content' => $confirmbulkmsg,
+            'data-modal-yes-button' => get_string('delete', 'core'),
         ]
     );
     echo html_writer::end_div();
     echo html_writer::end_div();
+
+    $dragicon = '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">'
+        . '<circle cx="5.5" cy="3.5" r="1.35"/><circle cx="10.5" cy="3.5" r="1.35"/>'
+        . '<circle cx="5.5" cy="8" r="1.35"/><circle cx="10.5" cy="8" r="1.35"/>'
+        . '<circle cx="5.5" cy="12.5" r="1.35"/><circle cx="10.5" cy="12.5" r="1.35"/>'
+        . '</svg>';
+
+    $dragheadercell = new html_table_cell(
+        html_writer::span(get_string('role_views_order_actions', 'format_toolkit'), 'sr-only')
+    );
+    $dragheadercell->header = true;
+    $dragheadercell->attributes['data-column'] = 'drag';
 
     $selectallbox = html_writer::empty_tag('input', [
         'type' => 'checkbox',
@@ -253,21 +280,30 @@ if (empty($filters)) {
         'aria-label' => get_string('selectall'),
     ]);
 
+    $actionshead = new html_table_cell(get_string('actions'));
+    $actionshead->header = true;
+    $actionshead->attributes['data-column'] = 'actions';
+
     $table = new html_table();
-    $table->attributes['class'] = 'table table-hover mb-0';
+    $table->attributes = [
+        'class' => 'table table-hover mb-0',
+        'data-reorder-table' => '1',
+        'data-reorder-url' => $manageurl->out(false),
+        'data-reorder-sesskey' => sesskey(),
+        'data-reorder-action' => 'reorder_filters',
+        'data-reorder-field' => 'order[]',
+    ];
     $table->head = [
+        $dragheadercell,
         $selectallbox,
         \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:filter_name'),
         \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:target_modules'),
         \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:filter_match_pattern'),
-        get_string('actions'),
+        $actionshead,
     ];
-    $table->align = ['center', 'left', 'left', 'left', 'right'];
+    $table->align = ['center', 'center', 'left', 'left', 'left', 'right'];
 
-    $count = count($filters);
-    $filterlist = array_values($filters);
-
-    foreach ($filterlist as $index => $filter) {
+    foreach ($filters as $filter) {
         $isenabled = !empty($filter->status);
         $togglelabel = get_string($isenabled ? 'disable' : 'enable', 'core');
         $toggleicon = $OUTPUT->pix_icon($isenabled ? 't/hide' : 't/show', $togglelabel);
@@ -284,52 +320,48 @@ if (empty($filters)) {
         $toggleurl = new moodle_url('/course/format/toolkit/tool/coursefilters/settings/manage.php', array_merge(['action' => 'toggle'], $baseurlparams));
         $editurl = new moodle_url('/course/format/toolkit/tool/coursefilters/settings/edit.php', ['id' => $filter->id]);
         $deleteurl = new moodle_url('/course/format/toolkit/tool/coursefilters/settings/manage.php', array_merge(['action' => 'delete'], $baseurlparams));
-        $moveupurl = new moodle_url('/course/format/toolkit/tool/coursefilters/settings/manage.php', array_merge(['action' => 'moveup'], $baseurlparams));
-        $movedownurl = new moodle_url('/course/format/toolkit/tool/coursefilters/settings/manage.php', array_merge(['action' => 'movedown'], $baseurlparams));
         $exporturl = new moodle_url('/course/format/toolkit/tool/coursefilters/settings/export.php', $baseurlparams);
 
         $confirmitemmsg = get_string('deletecheck', 'moodle', format_string($filter->name));
-        $confirmitemjs = addslashes_js($confirmitemmsg);
 
-        $actions = [];
-        $actions[] = ($index > 0)
-            ? html_writer::link($moveupurl, $OUTPUT->pix_icon('t/up', get_string('moveup')), [
+        $draglabel = get_string('role_views_drag_handle', 'format_toolkit', format_string($filter->name));
+        $dragbtn = html_writer::tag('button', $dragicon, [
+            'type' => 'button',
+            'class' => 'btn btn-link btn-icon btn-sm ftk-drag-handle',
+            'title' => $draglabel,
+            'aria-label' => $draglabel,
+        ]);
+        $dragcell = new html_table_cell($dragbtn);
+        $dragcell->attributes['data-column'] = 'drag';
+
+        $actions = [
+            html_writer::link($toggleurl, $toggleicon, [
                 'class' => 'btn btn-link btn-icon btn-sm',
-                'title' => get_string('moveup'),
-                'aria-label' => get_string('moveup'),
-            ])
-            : html_writer::span('', 'btn btn-link btn-icon btn-sm invisible', ['aria-hidden' => 'true']);
-
-        $actions[] = ($index < $count - 1)
-            ? html_writer::link($movedownurl, $OUTPUT->pix_icon('t/down', get_string('movedown')), [
+                'title' => $togglelabel,
+                'aria-label' => $togglelabel,
+            ]),
+            html_writer::link($editurl, $OUTPUT->pix_icon('t/edit', get_string('edit')), [
                 'class' => 'btn btn-link btn-icon btn-sm',
-                'title' => get_string('movedown'),
-                'aria-label' => get_string('movedown'),
-            ])
-            : html_writer::span('', 'btn btn-link btn-icon btn-sm invisible', ['aria-hidden' => 'true']);
-
-        $actions[] = html_writer::link($toggleurl, $toggleicon, [
-            'class' => 'btn btn-link btn-icon btn-sm',
-            'title' => $togglelabel,
-            'aria-label' => $togglelabel,
-        ]);
-        $actions[] = html_writer::link($editurl, $OUTPUT->pix_icon('t/edit', get_string('edit')), [
-            'class' => 'btn btn-link btn-icon btn-sm',
-            'title' => get_string('edit'),
-            'aria-label' => get_string('edit'),
-        ]);
-        $actions[] = html_writer::link($exporturl, $OUTPUT->pix_icon('i/export', get_string('export', 'core_grades')), [
-            'class' => 'btn btn-link btn-icon btn-sm',
-            'title' => get_string('export', 'core_grades'),
-            'aria-label' => get_string('export', 'core_grades'),
-        ]);
-        $actions[] = html_writer::link($deleteurl, $OUTPUT->pix_icon('t/delete', get_string('delete')), [
-            'class' => 'btn btn-link btn-icon btn-sm text-danger',
-            'title' => get_string('delete'),
-            'aria-label' => get_string('delete'),
-            'data-confirm' => $confirmitemmsg,
-            'onclick' => "return confirm('{$confirmitemjs}');",
-        ]);
+                'title' => get_string('edit'),
+                'aria-label' => get_string('edit'),
+            ]),
+            html_writer::link($exporturl, $OUTPUT->pix_icon('i/export', get_string('export', 'core_grades')), [
+                'class' => 'btn btn-link btn-icon btn-sm',
+                'title' => get_string('export', 'core_grades'),
+                'aria-label' => get_string('export', 'core_grades'),
+            ]),
+            html_writer::link($deleteurl, $OUTPUT->pix_icon('t/delete', get_string('delete')), [
+                'class' => 'btn btn-link btn-icon btn-sm text-danger',
+                'title' => get_string('delete'),
+                'aria-label' => get_string('delete'),
+                'data-modal' => 'confirmation',
+                'data-modal-type' => 'delete',
+                'data-modal-title' => get_string('confirm', 'core'),
+                'data-modal-content' => $confirmitemmsg,
+                'data-modal-yes-button' => get_string('delete', 'core'),
+                'data-modal-destination' => $deleteurl->out(false),
+            ]),
+        ];
 
         $checkbox = html_writer::empty_tag('input', [
             'type' => 'checkbox',
@@ -340,16 +372,21 @@ if (empty($filters)) {
             'aria-label' => format_string($filter->name),
         ]);
 
-        $actionscell = new html_table_cell(html_writer::div(implode('', $actions), 'ftk-actions'));
+        $actionscell = new html_table_cell(
+            html_writer::span(implode('', $actions), 'd-inline-flex align-items-center flex-nowrap')
+        );
         $actionscell->attributes['data-column'] = 'actions';
 
         $row = new html_table_row([
+            $dragcell,
             $checkbox,
             html_writer::tag('strong', format_string($filter->name)),
             $modvisual,
             html_writer::tag('code', s($filter->match_pattern), ['class' => 'ftk-code']),
             $actionscell,
         ]);
+        $row->attributes['data-drag-row'] = '1';
+        $row->attributes['data-item-id'] = (string)$filter->id;
         if (!$isenabled) {
             $row->attributes['class'] = 'dimmed_text';
         }

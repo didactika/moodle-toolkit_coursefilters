@@ -300,4 +300,44 @@ class manager {
             self::purge_caches();
         }
     }
+
+    /**
+     * Persists a complete filter priority ordering submitted via drag-and-drop.
+     *
+     * @param int[] $orderedids Ordered list of filter IDs.
+     */
+    public static function reorder_filters(array $orderedids): void {
+        global $DB;
+
+        $table = self::get_table_name();
+        $filters = self::get_all_filters();
+        if (empty($filters)) {
+            return;
+        }
+
+        $normalized = [];
+        $seen = [];
+        foreach ($orderedids as $rawid) {
+            $id = (int)$rawid;
+            if ($id > 0 && isset($filters[$id]) && !isset($seen[$id])) {
+                $normalized[] = $id;
+                $seen[$id] = true;
+            }
+        }
+        foreach (array_keys($filters) as $existingid) {
+            $id = (int)$existingid;
+            if (!isset($seen[$id])) {
+                $normalized[] = $id;
+                $seen[$id] = true;
+            }
+        }
+
+        foreach ($normalized as $position => $filterid) {
+            if ((int)$filters[$filterid]->sortorder !== $position) {
+                $DB->update_record($table, (object)['id' => $filterid, 'sortorder' => $position]);
+            }
+        }
+
+        self::purge_caches();
+    }
 }

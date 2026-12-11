@@ -72,6 +72,22 @@ const applyTemplateMatches = (match, templateStr) => {
 };
 
 /**
+ * Render a Didactika rich alert block.
+ *
+ * @param {string} variant Bootstrap/Didactika alert variant (light, success, warning, danger).
+ * @param {string} iconClass FontAwesome icon class (e.g. 'fa-check-circle').
+ * @param {string} bodyHtml Inner HTML for `.ftk-alert-body`.
+ * @param {string} role ARIA role ('status' or 'alert').
+ * @return {string} Alert markup.
+ */
+const renderAlert = (variant, iconClass, bodyHtml, role = 'status') => [
+    `<div class="alert alert-${variant} ftk-alert-rich mb-0" role="${role}">`,
+    `<span class="icon-box" aria-hidden="true"><i class="icon fa ${iconClass} fa-fw" aria-hidden="true"></i></span>`,
+    `<div class="ftk-alert-body">${bodyHtml}</div>`,
+    `</div>`,
+].join('');
+
+/**
  * Initialize event listeners and live preview.
  *
  * @param {Object} strings Pre-resolved localized strings.
@@ -98,7 +114,7 @@ export const init = (strings = {}) => {
             const testStr = inputTest.value.trim();
 
             if (!patternStr || !testStr) {
-                previewBox.innerHTML = `<span style="color: #6c757d;">${escapeHTML(strWaiting)}</span>`;
+                previewBox.innerHTML = renderAlert('light', 'fa-info-circle', escapeHTML(strWaiting));
                 return;
             }
 
@@ -109,32 +125,22 @@ export const init = (strings = {}) => {
 
                 if (match) {
                     const resultHTML = applyTemplateMatches(match, templateStr);
-                    previewBox.innerHTML = [
-                        `<div style="font-size: 0.85em; color: #198754; margin-bottom: 8px; font-weight: bold;">`,
-                        `<i class="fa fa-check-circle"></i> ${escapeHTML(strSuccess)}`,
-                        `</div>`,
-                        `<div style="background: #ffffff; padding: 10px; border: 1px dashed #ced4da;`,
-                        `border-radius: 4px; overflow-x: auto;">`,
-                        resultHTML,
-                        `</div>`,
-                        `<div style="margin-top: 10px; font-size: 0.85em; color: #495057;">`,
-                        `<strong>Raw HTML:</strong>`,
-                        `<pre style="margin: 0; display: inline;">${escapeHTML(resultHTML)}</pre>`,
-                        `</div>`,
-                    ].join('\n');
-                } else {
-                    previewBox.innerHTML = [
-                        `<span style="color: #dc3545;">`,
-                        `<i class="fa fa-times-circle"></i> ${escapeHTML(strNomatch)}`,
-                        `</span>`,
+                    const successBody = [
+                        `<div class="alert-heading">${escapeHTML(strSuccess)}</div>`,
+                        `<div class="card card-body mt-2 mb-2 p-2 overflow-auto">${resultHTML}</div>`,
+                        `<div class="small"><strong>Raw HTML:</strong> ` +
+                            `<code class="ftk-code">${escapeHTML(resultHTML)}</code></div>`,
                     ].join('');
+                    previewBox.innerHTML = renderAlert('success', 'fa-check-circle', successBody);
+                } else {
+                    previewBox.innerHTML = renderAlert('warning', 'fa-exclamation-circle', escapeHTML(strNomatch));
                 }
             } catch (e) {
-                previewBox.innerHTML = [
-                    `<span style="color: #d63384;">`,
-                    `<i class="fa fa-exclamation-triangle"></i> ${escapeHTML(strError)} ${escapeHTML(e.message)}`,
-                    `</span>`,
+                const errorBody = [
+                    `<div class="alert-heading mb-0">${escapeHTML(strError)}</div>`,
+                    `<div>${escapeHTML(e.message)}</div>`,
                 ].join('');
+                previewBox.innerHTML = renderAlert('danger', 'fa-exclamation-triangle', errorBody, 'alert');
             }
         };
 

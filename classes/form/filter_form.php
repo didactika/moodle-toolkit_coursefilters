@@ -107,7 +107,22 @@ class filter_form extends \moodleform {
         $mform->addElement('text', 'test_input', lang_manager::get_string('tool_coursefilters', 'course_modules_filters:test_input'), ['size' => 60]);
         $mform->setType('test_input', PARAM_RAW);
 
-        $previewhtml = '<div style="margin-top: 15px; background: #f8f9fa; border: 1px solid #dee2e6; padding: 15px; border-radius: 4px; font-family: monospace; min-height: 50px; white-space: pre-wrap; word-break: break-all;" id="toolkit_live_preview"><span style="color: #6c757d;">' . lang_manager::get_string('tool_coursefilters', 'course_modules_filters:test_initial') . '</span></div>';
+        $previewhtml = \html_writer::div(
+            \html_writer::div(
+                \html_writer::span(
+                    \html_writer::tag('i', '', ['class' => 'icon fa fa-info-circle fa-fw', 'aria-hidden' => 'true']),
+                    'icon-box',
+                    ['aria-hidden' => 'true']
+                ) . \html_writer::div(
+                    s(lang_manager::get_string('tool_coursefilters', 'course_modules_filters:test_initial')),
+                    'ftk-alert-body'
+                ),
+                'alert alert-light ftk-alert-rich mb-0',
+                ['role' => 'status']
+            ),
+            'mt-3',
+            ['id' => 'toolkit_live_preview']
+        );
         $mform->addElement('html', $previewhtml);
 
         $togglejs = "
