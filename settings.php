@@ -26,9 +26,6 @@
 defined('MOODLE_INTERNAL') || die();
 
 if ($hassiteconfig) {
-    global $CFG;
-    require_once($CFG->dirroot . '/course/format/toolkit/classes/features/lang_manager.php');
-
     if (!$ADMIN->locate('tool_coursefilters')) {
         $strtitle = \format_toolkit\features\lang_manager::get_string(
             'tool_coursefilters',

@@ -19,8 +19,6 @@ namespace tool_coursefilters;
 use tool_coursefilters\base_filter;
 use tool_coursefilters\generic;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Manager for the unified management and execution of Course Filters.
  *
@@ -49,9 +47,6 @@ class manager {
 
         $dbman = $DB->get_manager();
         if (!$dbman->table_exists('tool_coursefilters')) {
-            if (!class_exists(\format_toolkit\features\feature_manager::class)) {
-                require_once(__DIR__ . '/../../../classes/features/feature_manager.php');
-            }
             \format_toolkit\features\feature_manager::ensure_feature_tables('tool_coursefilters', true);
         }
 

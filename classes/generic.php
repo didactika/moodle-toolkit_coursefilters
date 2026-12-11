@@ -16,8 +16,6 @@
 
 namespace tool_coursefilters;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Generic content filter applying regex replacements across module names and descriptions.
  *

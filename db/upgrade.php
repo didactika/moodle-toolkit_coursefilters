@@ -32,24 +32,28 @@ function xmldb_tool_coursefilters_upgrade($oldversion) {
 
     $dbman = $DB->get_manager();
 
-    $table = new xmldb_table('tool_coursefilters');
+    if ($oldversion < 2026112400) {
+        $table = new xmldb_table('tool_coursefilters');
 
-    $table->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
-    $table->add_field('name', XMLDB_TYPE_CHAR, '255', null, XMLDB_NOTNULL, null, null);
-    $table->add_field('match_pattern', XMLDB_TYPE_TEXT, null, null, XMLDB_NOTNULL, null, null);
-    $table->add_field('template', XMLDB_TYPE_TEXT, null, null, XMLDB_NOTNULL, null, null);
-    $table->add_field('target_modules', XMLDB_TYPE_TEXT, null, null, null, null, null);
-    $table->add_field('target_fields', XMLDB_TYPE_TEXT, null, null, null, null, null);
-    $table->add_field('display_options', XMLDB_TYPE_TEXT, null, null, null, null, null);
-    $table->add_field('status', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '1');
-    $table->add_field('sortorder', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
-    $table->add_field('timecreated', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
-    $table->add_field('timemodified', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+        $table->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
+        $table->add_field('name', XMLDB_TYPE_CHAR, '255', null, XMLDB_NOTNULL, null, null);
+        $table->add_field('match_pattern', XMLDB_TYPE_TEXT, null, null, XMLDB_NOTNULL, null, null);
+        $table->add_field('template', XMLDB_TYPE_TEXT, null, null, XMLDB_NOTNULL, null, null);
+        $table->add_field('target_modules', XMLDB_TYPE_TEXT, null, null, null, null, null);
+        $table->add_field('target_fields', XMLDB_TYPE_TEXT, null, null, null, null, null);
+        $table->add_field('display_options', XMLDB_TYPE_TEXT, null, null, null, null, null);
+        $table->add_field('status', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '1');
+        $table->add_field('sortorder', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('timecreated', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+        $table->add_field('timemodified', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
 
-    $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+        $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
 
-    if (!$dbman->table_exists($table)) {
-        $dbman->create_table($table);
+        if (!$dbman->table_exists($table)) {
+            $dbman->create_table($table);
+        }
+
+        upgrade_plugin_savepoint(true, 2026112400, 'tool', 'coursefilters');
     }
 
     return true;

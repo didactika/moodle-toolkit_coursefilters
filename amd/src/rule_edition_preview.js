@@ -1,3 +1,18 @@
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
 /**
  * Javascript for live preview of regex rules in tool_coursefilters.
  *
@@ -8,6 +23,53 @@
  */
 
 import $ from 'jquery';
+
+const HTML_ESCAPE_MAP = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    "'": '&#39;',
+    '"': '&quot;',
+};
+
+/**
+ * Escape HTML special characters in a string.
+ *
+ * @param {string} str Raw string.
+ * @return {string} Escaped string.
+ */
+const escapeHTML = (str) => String(str).replace(/[&<>'"]/g, (tag) => HTML_ESCAPE_MAP[tag] || tag);
+
+/**
+ * Replace indexed and named regex capture groups into the template string.
+ *
+ * @param {Array} match RegExp match result.
+ * @param {string} templateStr Template string.
+ * @return {string} Rendered HTML string.
+ */
+const applyTemplateMatches = (match, templateStr) => {
+    let resultHTML = templateStr;
+
+    match.forEach((val, index) => {
+        if (index > 0 && val !== undefined) {
+            resultHTML = resultHTML.split(`{${index}}`).join(val);
+            resultHTML = resultHTML.split(`$${index}`).join(val);
+        }
+    });
+
+    if (!match.groups) {
+        return resultHTML;
+    }
+
+    for (const [groupName, groupVal] of Object.entries(match.groups)) {
+        if (groupVal !== undefined) {
+            resultHTML = resultHTML.split(`{${groupName}}`).join(groupVal);
+            resultHTML = resultHTML.split(`$${groupName}`).join(groupVal);
+        }
+    }
+
+    return resultHTML;
+};
 
 /**
  * Initialize event listeners and live preview.
@@ -30,10 +92,6 @@ export const init = (strings = {}) => {
         const strNomatch = strings.nomatch || '';
         const strError = strings.error || '';
 
-        const escapeHTML = (str) => String(str).replace(/[&<>'"]/g,
-            tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
-        );
-
         const updatePreview = () => {
             const patternStr = inputPattern.value.trim();
             const templateStr = inputTemplate.value;
@@ -45,44 +103,38 @@ export const init = (strings = {}) => {
             }
 
             try {
-                const regex = new RegExp(patternStr, 'iu');
+                const jsPattern = patternStr.replace(/\(\?P<([a-zA-Z_][a-zA-Z0-9_]*)>/g, '(?<$1>');
+                const regex = new RegExp(jsPattern, 'iu');
                 const match = testStr.match(regex);
 
                 if (match) {
-                    let resultHTML = templateStr;
-
-                    match.forEach((val, index) => {
-                        if (index > 0 && val !== undefined) {
-                            resultHTML = resultHTML.split(`{${index}}`).join(val);
-                            resultHTML = resultHTML.split(`$${index}`).join(val);
-                        }
-                    });
-
-                    if (match.groups) {
-                        for (const [groupName, groupVal] of Object.entries(match.groups)) {
-                            if (groupVal !== undefined) {
-                                resultHTML = resultHTML.split(`{${groupName}}`).join(groupVal);
-                                resultHTML = resultHTML.split(`$${groupName}`).join(groupVal);
-                            }
-                        }
-                    }
-
-                    previewBox.innerHTML = `
-                        <div style="font-size: 0.85em; color: #198754; margin-bottom: 8px; font-weight: bold;">
-                            <i class="fa fa-check-circle"></i> ${escapeHTML(strSuccess)}
-                        </div>
-                        <div style="background: #ffffff; padding: 10px; border: 1px dashed #ced4da; border-radius: 4px; overflow-x: auto;">
-                            ${resultHTML}
-                        </div>
-                        <div style="margin-top: 10px; font-size: 0.85em; color: #495057;">
-                            <strong>Raw HTML:</strong> <pre style="margin: 0; display: inline;">${escapeHTML(resultHTML)}</pre>
-                        </div>
-                    `;
+                    const resultHTML = applyTemplateMatches(match, templateStr);
+                    previewBox.innerHTML = [
+                        `<div style="font-size: 0.85em; color: #198754; margin-bottom: 8px; font-weight: bold;">`,
+                        `<i class="fa fa-check-circle"></i> ${escapeHTML(strSuccess)}`,
+                        `</div>`,
+                        `<div style="background: #ffffff; padding: 10px; border: 1px dashed #ced4da;`,
+                        `border-radius: 4px; overflow-x: auto;">`,
+                        resultHTML,
+                        `</div>`,
+                        `<div style="margin-top: 10px; font-size: 0.85em; color: #495057;">`,
+                        `<strong>Raw HTML:</strong>`,
+                        `<pre style="margin: 0; display: inline;">${escapeHTML(resultHTML)}</pre>`,
+                        `</div>`,
+                    ].join('\n');
                 } else {
-                    previewBox.innerHTML = `<span style="color: #dc3545;"><i class="fa fa-times-circle"></i> ${escapeHTML(strNomatch)}</span>`;
+                    previewBox.innerHTML = [
+                        `<span style="color: #dc3545;">`,
+                        `<i class="fa fa-times-circle"></i> ${escapeHTML(strNomatch)}`,
+                        `</span>`,
+                    ].join('');
                 }
             } catch (e) {
-                previewBox.innerHTML = `<span style="color: #d63384;"><i class="fa fa-exclamation-triangle"></i> ${escapeHTML(strError)} ${escapeHTML(e.message)}</span>`;
+                previewBox.innerHTML = [
+                    `<span style="color: #d63384;">`,
+                    `<i class="fa fa-exclamation-triangle"></i> ${escapeHTML(strError)} ${escapeHTML(e.message)}`,
+                    `</span>`,
+                ].join('');
             }
         };
 

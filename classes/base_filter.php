@@ -16,8 +16,6 @@
 
 namespace tool_coursefilters;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Abstract class for module-specific filter handlers.
  *

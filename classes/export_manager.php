@@ -18,8 +18,6 @@ namespace tool_coursefilters;
 
 use tool_coursefilters\manager;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Manager for exporting filters to YAML format.
  *

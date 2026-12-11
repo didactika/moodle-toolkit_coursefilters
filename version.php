@@ -26,6 +26,11 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->version   = 2026112400;        // The current plugin version (Date: YYYYMMDDXX).
-$plugin->requires  = 2024100100;        // Requires Moodle 4.5.
+$plugin->requires  = 2024100700;        // Requires Moodle 4.5.
 $plugin->component = 'tool_coursefilters'; // Full name of the plugin (frankenstyle).
+$plugin->supported = [405, 405];
 $plugin->maturity  = MATURITY_ALPHA;
+$plugin->release   = '0.1.0-m405';
+$plugin->dependencies = [
+    'format_toolkit' => 2026120300,
+];

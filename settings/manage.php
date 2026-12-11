@@ -14,9 +14,19 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+/**
+ * Manage course module filters admin page.
+ *
+ * @package    tool_coursefilters
+ * @copyright  2026 Didactika.org
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 require_once(__DIR__ . '/../../../../../../config.php');
 require_once($CFG->libdir . '/adminlib.php');
 require_once($CFG->dirroot . '/course/format/toolkit/lib.php');
+
+use tool_coursefilters\manager;
 
 $title = \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:course_filters');
 if (!\format_toolkit\features\feature_manager::handle_feature_status(
@@ -36,8 +46,6 @@ $ids = optional_param_array('ids', [], PARAM_INT);
 
 $manageurl = new moodle_url('/course/format/toolkit/tool/coursefilters/settings/manage.php');
 
-use tool_coursefilters\manager;
-
 if ($action) {
     require_sesskey();
 
@@ -49,29 +57,33 @@ if ($action) {
             null,
             \core\output\notification::NOTIFY_SUCCESS
         );
-    } elseif ($action === 'toggle' && $id) {
+    } else if ($action === 'toggle' && $id) {
         manager::toggle_filter_status($id);
         redirect($manageurl, get_string('changessaved'), null, \core\output\notification::NOTIFY_SUCCESS);
-    } elseif (($action === 'moveup' || $action === 'movedown') && $id) {
+    } else if (($action === 'moveup' || $action === 'movedown') && $id) {
         manager::move_filter_priority($id, $action);
         redirect($manageurl);
-    } elseif ($action === 'bulk_delete' && !empty($ids)) {
-        foreach ($ids as $bulk_id) manager::delete_filter($bulk_id);
-        redirect($manageurl, get_string('changessaved'), null, \core\output\notification::NOTIFY_SUCCESS);
-    } elseif ($action === 'bulk_enable' && !empty($ids)) {
-        global $DB;
-        $table = manager::get_table_name();
-        foreach ($ids as $bulk_id) {
-            $f = $DB->get_record($table, ['id' => $bulk_id]);
-            if ($f && !$f->status) manager::toggle_filter_status($bulk_id);
+    } else if ($action === 'bulk_delete' && !empty($ids)) {
+        foreach ($ids as $bulkid) {
+            manager::delete_filter($bulkid);
         }
         redirect($manageurl, get_string('changessaved'), null, \core\output\notification::NOTIFY_SUCCESS);
-    } elseif ($action === 'bulk_disable' && !empty($ids)) {
-        global $DB;
+    } else if ($action === 'bulk_enable' && !empty($ids)) {
         $table = manager::get_table_name();
-        foreach ($ids as $bulk_id) {
-            $f = $DB->get_record($table, ['id' => $bulk_id]);
-            if ($f && $f->status) manager::toggle_filter_status($bulk_id);
+        foreach ($ids as $bulkid) {
+            $filterrecord = $DB->get_record($table, ['id' => $bulkid]);
+            if ($filterrecord && !$filterrecord->status) {
+                manager::toggle_filter_status($bulkid);
+            }
+        }
+        redirect($manageurl, get_string('changessaved'), null, \core\output\notification::NOTIFY_SUCCESS);
+    } else if ($action === 'bulk_disable' && !empty($ids)) {
+        $table = manager::get_table_name();
+        foreach ($ids as $bulkid) {
+            $filterrecord = $DB->get_record($table, ['id' => $bulkid]);
+            if ($filterrecord && $filterrecord->status) {
+                manager::toggle_filter_status($bulkid);
+            }
         }
         redirect($manageurl, get_string('changessaved'), null, \core\output\notification::NOTIFY_SUCCESS);
     }
@@ -79,122 +91,274 @@ if ($action) {
 
 echo $OUTPUT->header();
 
-$addurl       = new moodle_url('/course/format/toolkit/tool/coursefilters/settings/edit.php');
-$importurl    = new moodle_url('/course/format/toolkit/tool/coursefilters/settings/import.php');
-$exportallurl = new moodle_url('/course/format/toolkit/tool/coursefilters/settings/export.php', ['all' => 1, 'sesskey' => sesskey()]);
-
-echo html_writer::start_div('d-flex justify-content-between align-items-center mb-3');
-echo $OUTPUT->heading(\format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:course_filters'), 2, 'mb-0');
-
-$import_content    = html_writer::tag('i', '', ['class' => 'fa fa-upload mr-2']) . get_string('import');
-$exportall_content = html_writer::tag('i', '', ['class' => 'fa fa-file-archive-o mr-2'])
-    . \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:export_all');
-
-echo html_writer::div(
-    html_writer::link($importurl, $import_content, ['class' => 'btn btn-primary mr-2']) .
-    html_writer::link($exportallurl, $exportall_content, ['class' => 'btn btn-outline-secondary'])
-);
-echo html_writer::end_div();
-
-if (!\format_toolkit\features\feature_manager::is_feature_enabled('tool_coursefilters')) {
-    echo $OUTPUT->notification(
-        \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:filter_disabled_warning'),
-        \core\output\notification::NOTIFY_WARNING
-    );
-}
-
-echo html_writer::tag(
-    'p',
-    \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:filter_management_desc'),
-    ['class' => 'text-muted mb-4']
-);
+$addurl = new moodle_url('/course/format/toolkit/tool/coursefilters/settings/edit.php');
+$importurl = new moodle_url('/course/format/toolkit/tool/coursefilters/settings/import.php');
+$exportallurl = new moodle_url('/course/format/toolkit/tool/coursefilters/settings/export.php', [
+    'all' => 1,
+    'sesskey' => sesskey(),
+]);
 
 $filters = manager::get_all_filters();
 
-if (empty($filters)) {
-    echo $OUTPUT->notification(
-        \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:nofilters'),
-        'info',
-        false
-    );
-} else {
-    echo html_writer::start_tag('form', ['method' => 'post', 'action' => $manageurl, 'id' => 'filters-manage-form']);
-    echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'sesskey', 'value' => sesskey()]);
+echo html_writer::start_div('ftk');
 
+$countbadge = !empty($filters)
+    ? html_writer::span((string)count($filters), 'badge badge-pill badge-secondary')
+    : '';
+
+$importbtn = html_writer::link(
+    $importurl,
+    $OUTPUT->pix_icon('i/import', '') . s(get_string('import')),
+    ['class' => 'btn btn-outline-secondary d-inline-flex align-items-center']
+);
+$exportallbtn = !empty($filters)
+    ? html_writer::link(
+        $exportallurl,
+        $OUTPUT->pix_icon('i/export', '') . s(
+            \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:export_all')
+        ),
+        ['class' => 'btn btn-outline-secondary d-inline-flex align-items-center']
+    )
+    : '';
+$addbtn = html_writer::link(
+    $addurl,
+    $OUTPUT->pix_icon('t/add', '') . s(
+        \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:addnewfilter')
+    ),
+    ['class' => 'btn btn-primary d-inline-flex align-items-center']
+);
+
+$header = html_writer::start_tag('header', ['data-region' => 'page-header']);
+$header .= html_writer::start_div('ftk-header-row');
+$header .= html_writer::start_div('ftk-header-main');
+$header .= html_writer::span($OUTPUT->pix_icon('i/filter', ''), 'icon-box', ['aria-hidden' => 'true']);
+$header .= html_writer::div(
+    html_writer::div(
+        html_writer::tag(
+            'h2',
+            s(\format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:course_filters')),
+            ['class' => 'h4 ftk-title']
+        ) . $countbadge,
+        'ftk-title-row'
+    ) . html_writer::tag(
+        'p',
+        s(\format_toolkit\features\lang_manager::get_string(
+            'tool_coursefilters',
+            'course_modules_filters:filter_management_desc'
+        )),
+        ['class' => 'ftk-subtitle']
+    )
+);
+$header .= html_writer::end_div();
+$header .= html_writer::div($importbtn . $exportallbtn . $addbtn, 'ftk-header-actions');
+$header .= html_writer::end_div();
+$header .= html_writer::end_tag('header');
+echo $header;
+
+if (!\format_toolkit\features\feature_manager::is_feature_enabled('tool_coursefilters')) {
+    echo html_writer::div(
+        html_writer::span($OUTPUT->pix_icon('i/warning', ''), 'icon-box', ['aria-hidden' => 'true'])
+            . html_writer::div(
+                s(\format_toolkit\features\lang_manager::get_string(
+                    'tool_coursefilters',
+                    'course_modules_filters:filter_disabled_warning'
+                )),
+                'ftk-alert-body'
+            ),
+        'alert alert-warning ftk-alert-rich mb-0',
+        ['role' => 'alert']
+    );
+}
+
+if (empty($filters)) {
+    $empty = html_writer::start_tag('section', ['class' => 'card']);
+    $empty .= html_writer::start_div('ftk-empty-dashed', ['data-region' => 'empty']);
+    $empty .= html_writer::span($OUTPUT->pix_icon('i/filter', ''), 'icon-box', ['aria-hidden' => 'true']);
+    $empty .= html_writer::tag(
+        'p',
+        s(\format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:nofilters')),
+        ['class' => 'ftk-empty-title']
+    );
+    $empty .= html_writer::end_div();
+    $empty .= html_writer::end_tag('section');
+    echo $empty;
+} else {
     $confirmbulkmsg = addslashes_js(
         \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:deletecheckbulk')
     );
 
-    echo html_writer::start_div('mb-3', ['id' => 'bulk-actions-wrapper']);
-    echo html_writer::start_div('d-none align-items-center', ['id' => 'bulk-actions-container']);
+    echo html_writer::start_tag('section', ['class' => 'card']);
+    echo html_writer::start_tag('form', ['method' => 'post', 'action' => $manageurl->out(false), 'id' => 'filters-manage-form']);
+    echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'sesskey', 'value' => sesskey()]);
 
+    echo html_writer::start_div(
+        'card-header d-none align-items-center justify-content-between flex-wrap',
+        ['id' => 'bulk-actions-container']
+    );
     echo html_writer::tag(
         'span',
         \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:selected_count', 0),
-        ['class' => 'font-weight-bold mr-3', 'id' => 'bulk-count-display']
+        ['class' => 'font-weight-bold', 'id' => 'bulk-count-display']
     );
 
-    echo html_writer::tag('button', $OUTPUT->pix_icon('t/show', '', 'moodle', ['class' => 'text-white mr-1']) . get_string('enable'), ['type' => 'submit', 'name' => 'action', 'value' => 'bulk_enable', 'id' => 'bulk-enable-btn', 'class' => 'btn btn-sm btn-info text-white mr-2 d-none align-items-center']);
-
-    $disable_content = html_writer::tag('i', '', ['class' => 'fa fa-ban mr-1']) . get_string('disable');
-    echo html_writer::tag('button', $disable_content, ['type' => 'submit', 'name' => 'action', 'value' => 'bulk_disable', 'id' => 'bulk-disable-btn', 'class' => 'btn btn-sm btn-secondary bulk-btn-disable mr-1 d-none align-items-center']);
-
-    echo html_writer::tag('button', $OUTPUT->pix_icon('i/export', '', 'moodle', ['class' => 'text-white mr-1']) . get_string('export', 'core_grades'), ['type' => 'submit', 'formaction' => (new moodle_url('/course/format/toolkit/tool/coursefilters/settings/export.php'))->out(), 'class' => 'btn btn-sm btn-info text-white mr-2 d-flex align-items-center']);
-    echo html_writer::tag('button', $OUTPUT->pix_icon('t/delete', '', 'moodle', ['class' => 'text-white mr-1']) . get_string('delete'), ['type' => 'submit', 'name' => 'action', 'value' => 'bulk_delete', 'class' => 'btn btn-sm btn-danger d-flex align-items-center', 'onclick' => "return confirm('{$confirmbulkmsg}');"]);
-
+    echo html_writer::start_div('ftk-actions');
+    echo html_writer::tag(
+        'button',
+        $OUTPUT->pix_icon('t/show', '') . s(get_string('enable')),
+        [
+            'type' => 'submit',
+            'name' => 'action',
+            'value' => 'bulk_enable',
+            'id' => 'bulk-enable-btn',
+            'class' => 'btn btn-sm btn-outline-primary d-none align-items-center',
+        ]
+    );
+    echo html_writer::tag(
+        'button',
+        $OUTPUT->pix_icon('t/hide', '') . s(get_string('disable')),
+        [
+            'type' => 'submit',
+            'name' => 'action',
+            'value' => 'bulk_disable',
+            'id' => 'bulk-disable-btn',
+            'class' => 'btn btn-sm btn-outline-secondary d-none align-items-center',
+        ]
+    );
+    echo html_writer::tag(
+        'button',
+        $OUTPUT->pix_icon('i/export', '') . s(get_string('export', 'core_grades')),
+        [
+            'type' => 'submit',
+            'formaction' => (new moodle_url('/course/format/toolkit/tool/coursefilters/settings/export.php'))->out(false),
+            'class' => 'btn btn-sm btn-outline-secondary d-inline-flex align-items-center',
+        ]
+    );
+    echo html_writer::tag(
+        'button',
+        $OUTPUT->pix_icon('t/delete', '') . s(get_string('delete')),
+        [
+            'type' => 'submit',
+            'name' => 'action',
+            'value' => 'bulk_delete',
+            'class' => 'btn btn-sm btn-danger d-inline-flex align-items-center',
+            'onclick' => "return confirm('{$confirmbulkmsg}');",
+        ]
+    );
     echo html_writer::end_div();
     echo html_writer::end_div();
+
+    $selectallbox = html_writer::empty_tag('input', [
+        'type' => 'checkbox',
+        'id' => 'select-all-filters',
+        'aria-label' => get_string('selectall'),
+    ]);
 
     $table = new html_table();
-    $table->attributes['class'] = 'admintable generaltable';
+    $table->attributes['class'] = 'table table-hover mb-0';
     $table->head = [
-        html_writer::empty_tag('input', ['type' => 'checkbox', 'id' => 'select-all-filters']),
+        $selectallbox,
         \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:filter_name'),
         \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:target_modules'),
         \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:filter_match_pattern'),
-        get_string('actions')
+        get_string('actions'),
     ];
+    $table->align = ['center', 'left', 'left', 'left', 'right'];
 
     $count = count($filters);
     $filterlist = array_values($filters);
 
     foreach ($filterlist as $index => $filter) {
-        $is_enabled = !empty($filter->status);
-        $toggleicon = $OUTPUT->pix_icon($is_enabled ? 't/hide' : 't/show', get_string($is_enabled ? 'disable' : 'enable', 'core'));
+        $isenabled = !empty($filter->status);
+        $togglelabel = get_string($isenabled ? 'disable' : 'enable', 'core');
+        $toggleicon = $OUTPUT->pix_icon($isenabled ? 't/hide' : 't/show', $togglelabel);
 
         $modules = json_decode($filter->target_modules ?? '', true) ?: [];
-        $modnames = array_map(function($m) { return get_string('modulename', "mod_$m"); }, $modules);
-        $modvisual = empty($modnames) ? html_writer::tag('em', get_string('none')) : implode(', ', $modnames);
+        $modnames = array_map(function($m) {
+            return get_string('modulename', "mod_$m");
+        }, $modules);
+        $modvisual = empty($modnames)
+            ? html_writer::tag('em', get_string('none'), ['class' => 'text-muted'])
+            : implode(', ', $modnames);
 
         $baseurlparams = ['id' => $filter->id, 'sesskey' => sesskey()];
-        $toggleurl   = new moodle_url('/course/format/toolkit/tool/coursefilters/settings/manage.php', array_merge(['action' => 'toggle'], $baseurlparams));
-        $editurl     = new moodle_url('/course/format/toolkit/tool/coursefilters/settings/edit.php', ['id' => $filter->id]);
-        $deleteurl   = new moodle_url('/course/format/toolkit/tool/coursefilters/settings/manage.php', array_merge(['action' => 'delete'], $baseurlparams));
-        $moveupurl   = new moodle_url('/course/format/toolkit/tool/coursefilters/settings/manage.php', array_merge(['action' => 'moveup'], $baseurlparams));
+        $toggleurl = new moodle_url('/course/format/toolkit/tool/coursefilters/settings/manage.php', array_merge(['action' => 'toggle'], $baseurlparams));
+        $editurl = new moodle_url('/course/format/toolkit/tool/coursefilters/settings/edit.php', ['id' => $filter->id]);
+        $deleteurl = new moodle_url('/course/format/toolkit/tool/coursefilters/settings/manage.php', array_merge(['action' => 'delete'], $baseurlparams));
+        $moveupurl = new moodle_url('/course/format/toolkit/tool/coursefilters/settings/manage.php', array_merge(['action' => 'moveup'], $baseurlparams));
         $movedownurl = new moodle_url('/course/format/toolkit/tool/coursefilters/settings/manage.php', array_merge(['action' => 'movedown'], $baseurlparams));
-        $exporturl   = new moodle_url('/course/format/toolkit/tool/coursefilters/settings/export.php', $baseurlparams);
+        $exporturl = new moodle_url('/course/format/toolkit/tool/coursefilters/settings/export.php', $baseurlparams);
 
         $confirmitemmsg = get_string('deletecheck', 'moodle', format_string($filter->name));
+        $confirmitemjs = addslashes_js($confirmitemmsg);
 
         $actions = [];
+        $actions[] = ($index > 0)
+            ? html_writer::link($moveupurl, $OUTPUT->pix_icon('t/up', get_string('moveup')), [
+                'class' => 'btn btn-link btn-icon btn-sm',
+                'title' => get_string('moveup'),
+                'aria-label' => get_string('moveup'),
+            ])
+            : html_writer::span('', 'btn btn-link btn-icon btn-sm invisible', ['aria-hidden' => 'true']);
 
-        $actions[] = ($index > 0) ? html_writer::link($moveupurl, $OUTPUT->pix_icon('t/up', get_string('moveup')), ['class' => 'mr-2']) : html_writer::span($OUTPUT->spacer(), 'mr-2');
-        $actions[] = ($index < $count - 1) ? html_writer::link($movedownurl, $OUTPUT->pix_icon('t/down', get_string('movedown')), ['class' => 'mr-2']) : html_writer::span($OUTPUT->spacer(), 'mr-2');
+        $actions[] = ($index < $count - 1)
+            ? html_writer::link($movedownurl, $OUTPUT->pix_icon('t/down', get_string('movedown')), [
+                'class' => 'btn btn-link btn-icon btn-sm',
+                'title' => get_string('movedown'),
+                'aria-label' => get_string('movedown'),
+            ])
+            : html_writer::span('', 'btn btn-link btn-icon btn-sm invisible', ['aria-hidden' => 'true']);
 
-        $actions[] = html_writer::link($toggleurl, $toggleicon, ['class' => 'mr-2']);
-        $actions[] = html_writer::link($editurl, $OUTPUT->pix_icon('t/edit', get_string('edit')), ['class' => 'mr-2']);
-        $actions[] = html_writer::link($exporturl, $OUTPUT->pix_icon('i/export', get_string('export', 'core_grades')), ['class' => 'mr-2', 'title' => get_string('export', 'core_grades')]);
-        $actions[] = html_writer::link($deleteurl, $OUTPUT->pix_icon('t/delete', get_string('delete')), ['data-confirm' => $confirmitemmsg]);
+        $actions[] = html_writer::link($toggleurl, $toggleicon, [
+            'class' => 'btn btn-link btn-icon btn-sm',
+            'title' => $togglelabel,
+            'aria-label' => $togglelabel,
+        ]);
+        $actions[] = html_writer::link($editurl, $OUTPUT->pix_icon('t/edit', get_string('edit')), [
+            'class' => 'btn btn-link btn-icon btn-sm',
+            'title' => get_string('edit'),
+            'aria-label' => get_string('edit'),
+        ]);
+        $actions[] = html_writer::link($exporturl, $OUTPUT->pix_icon('i/export', get_string('export', 'core_grades')), [
+            'class' => 'btn btn-link btn-icon btn-sm',
+            'title' => get_string('export', 'core_grades'),
+            'aria-label' => get_string('export', 'core_grades'),
+        ]);
+        $actions[] = html_writer::link($deleteurl, $OUTPUT->pix_icon('t/delete', get_string('delete')), [
+            'class' => 'btn btn-link btn-icon btn-sm text-danger',
+            'title' => get_string('delete'),
+            'aria-label' => get_string('delete'),
+            'data-confirm' => $confirmitemmsg,
+            'onclick' => "return confirm('{$confirmitemjs}');",
+        ]);
 
-        $checkbox = html_writer::empty_tag('input', ['type' => 'checkbox', 'name' => 'ids[]', 'value' => $filter->id, 'class' => 'filter-select', 'data-status' => $is_enabled ? '1' : '0']);
+        $checkbox = html_writer::empty_tag('input', [
+            'type' => 'checkbox',
+            'name' => 'ids[]',
+            'value' => $filter->id,
+            'class' => 'filter-select',
+            'data-status' => $isenabled ? '1' : '0',
+            'aria-label' => format_string($filter->name),
+        ]);
 
-        $row = new html_table_row([$checkbox, format_string($filter->name), $modvisual, html_writer::tag('code', s($filter->match_pattern)), implode('', $actions)]);
-        if (!$is_enabled) $row->attributes['class'] = 'dimmed_text';
+        $actionscell = new html_table_cell(html_writer::div(implode('', $actions), 'ftk-actions'));
+        $actionscell->attributes['data-column'] = 'actions';
+
+        $row = new html_table_row([
+            $checkbox,
+            html_writer::tag('strong', format_string($filter->name)),
+            $modvisual,
+            html_writer::tag('code', s($filter->match_pattern), ['class' => 'ftk-code']),
+            $actionscell,
+        ]);
+        if (!$isenabled) {
+            $row->attributes['class'] = 'dimmed_text';
+        }
         $table->data[] = $row;
     }
 
-    echo html_writer::table($table);
+    echo html_writer::div(html_writer::table($table), 'table-responsive');
     echo html_writer::end_tag('form');
+    echo html_writer::end_tag('section');
 
     $strselectedtemplate = addslashes_js(
         \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:selected_count', '{$a}')
@@ -203,27 +367,27 @@ if (empty($filters)) {
     echo html_writer::tag('script', "
         document.getElementById('filters-manage-form').addEventListener('change', e => {
             if (e.target.id === 'select-all-filters') {
-                document.querySelectorAll('.filter-select').forEach(c => c.checked = e.target.checked);
+                document.querySelectorAll('.filter-select').forEach(c => {
+                    c.checked = e.target.checked;
+                });
             }
             let chk = Array.from(document.querySelectorAll('.filter-select:checked'));
-            document.getElementById('bulk-actions-container').className = chk.length ? 'd-flex align-items-center' : 'd-none';
-            if(chk.length) {
+            document.getElementById('bulk-actions-container').className = chk.length
+                ? 'card-header d-flex align-items-center justify-content-between flex-wrap'
+                : 'card-header d-none align-items-center justify-content-between flex-wrap';
+            if (chk.length) {
                 let countStr = '{$strselectedtemplate}'.replace('{\$a}', chk.length);
                 document.getElementById('bulk-count-display').textContent = countStr;
-                document.getElementById('bulk-enable-btn').className = chk.some(c => c.dataset.status=='0') ? 'btn btn-sm btn-info text-white mr-2 d-flex align-items-center' : 'd-none';
-                document.getElementById('bulk-disable-btn').className = chk.some(c => c.dataset.status=='1') ? 'btn btn-sm btn-secondary bulk-btn-disable mr-1 d-flex align-items-center' : 'd-none';
+                document.getElementById('bulk-enable-btn').className = chk.some(c => c.dataset.status == '0')
+                    ? 'btn btn-sm btn-outline-primary d-inline-flex align-items-center'
+                    : 'd-none';
+                document.getElementById('bulk-disable-btn').className = chk.some(c => c.dataset.status == '1')
+                    ? 'btn btn-sm btn-outline-secondary d-inline-flex align-items-center'
+                    : 'd-none';
             }
         });
     ");
 }
 
-echo html_writer::div(
-    html_writer::link(
-        $addurl,
-        \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:addnewfilter'),
-        ['class' => 'btn btn-primary']
-    ),
-    'mt-3 mb-4'
-);
-
+echo html_writer::end_div();
 echo $OUTPUT->footer();

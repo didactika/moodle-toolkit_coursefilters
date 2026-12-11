@@ -21,12 +21,6 @@ use format_toolkit\features\feature_manager;
 use stdClass;
 use cm_info;
 
-defined('MOODLE_INTERNAL') || die();
-
-if (!class_exists(\format_toolkit\features\tool_base::class)) {
-    require_once(__DIR__ . '/../../../classes/features/tool_base.php');
-}
-
 /**
  * Main feature class for tool_coursefilters.
  *
