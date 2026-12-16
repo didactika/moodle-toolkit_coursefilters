@@ -209,25 +209,4 @@ class generic {
             $data->cmname['activityname']['displayvalue'] = $updated;
         }
     }
-
-    /**
-     * Helper function to traverse the entire data object
-     */
-    public static function replace_exact_recursive(&$node, $search, $replace, array $skip_keys = []) {
-        if (is_string($node)) {
-            if (strpos($node, $search) !== false) {
-                $node = str_replace($search, $replace, $node);
-            }
-        } elseif (is_array($node)) {
-            foreach ($node as $key => &$child) {
-                if (in_array($key, $skip_keys, true)) continue;
-                self::replace_exact_recursive($child, $search, $replace, $skip_keys);
-            }
-        } elseif (is_object($node)) {
-            foreach (get_object_vars($node) as $key => $value) {
-                if (in_array($key, $skip_keys, true)) continue;
-                self::replace_exact_recursive($node->$key, $search, $replace, $skip_keys);
-            }
-        }
-    }
 }

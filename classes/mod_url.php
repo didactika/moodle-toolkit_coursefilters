@@ -16,9 +16,6 @@
 
 namespace tool_coursefilters;
 
-use tool_coursefilters\base_filter;
-use tool_coursefilters\generic;
-
 /**
  * Filter handler specialized for mod_url (URLs, videos, iframes, previews).
  *

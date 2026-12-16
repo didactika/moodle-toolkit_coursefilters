@@ -16,9 +16,6 @@
 
 namespace tool_coursefilters;
 
-use tool_coursefilters\base_filter;
-use tool_coursefilters\generic;
-
 /**
  * Manager for the unified management and execution of Course Filters.
  *
@@ -252,46 +249,6 @@ class manager {
         $DB->delete_records($table, ['id' => $id]);
 
         self::purge_caches();
-    }
-
-    /**
-     * Shifts the hierarchy of a filter by recalculating numerical order.
-     *
-     * @param int $id
-     * @param string $direction ('moveup' or 'movedown')
-     */
-    public static function move_filter_priority(int $id, string $direction): void {
-        global $DB;
-        $table = self::get_table_name();
-        $filters = self::get_all_filters();
-        $sequence = array_keys($filters);
-        $pos = array_search($id, $sequence);
-
-        if ($pos === false) return;
-
-        $swap_pos = ($direction === 'moveup') ? $pos - 1 : $pos + 1;
-
-        if (isset($sequence[$swap_pos])) {
-            $current = $filters[$sequence[$pos]];
-            $swap = $filters[$sequence[$swap_pos]];
-
-            $temp = $current->sortorder;
-            $current->sortorder = $swap->sortorder;
-            $swap->sortorder = $temp;
-
-            if ($current->sortorder == $swap->sortorder) {
-                $current->sortorder = $pos;
-                $swap->sortorder = $swap_pos;
-            }
-
-            $update_current = (object)['id' => $current->id, 'sortorder' => $current->sortorder];
-            $update_swap = (object)['id' => $swap->id, 'sortorder' => $swap->sortorder];
-
-            $DB->update_record($table, $update_current);
-            $DB->update_record($table, $update_swap);
-
-            self::purge_caches();
-        }
     }
 
     /**
