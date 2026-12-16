@@ -61,12 +61,15 @@ class generic {
      * @return bool True if the filter matched and modified any field.
      */
     public static function apply_rule(\stdClass &$data, \cm_info $mod, \stdClass $filter): bool {
-        $targets = $filter->target_fields_arr;
-        $pattern = $filter->compiled_pattern;
+        $targets = !empty($filter->target_fields_arr) ? $filter->target_fields_arr : ['name', 'description'];
+        $pattern = $filter->compiled_pattern ?? '';
+        if (empty($pattern) && !empty($filter->match_pattern)) {
+            $pattern = '#' . str_replace('#', '\#', $filter->match_pattern) . '#iu';
+        }
         $template = $filter->template;
         $applied = false;
 
-        if (empty($pattern) || empty($targets)) {
+        if (empty($pattern)) {
             return false;
         }
 

@@ -94,7 +94,7 @@ class filter_form extends \moodleform {
         $mform->addElement('advcheckbox', 'ignore_display', lang_manager::get_string('tool_coursefilters', 'course_modules_filters:ignore_display'));
         $mform->setDefault('ignore_display', 0);
 
-        $mform->addElement('checkbox', 'status', lang_manager::get_string('tool_coursefilters', 'course_modules_filters:filter_status'), get_string('active', 'core'));
+        $mform->addElement('advcheckbox', 'status', lang_manager::get_string('tool_coursefilters', 'course_modules_filters:filter_status'), get_string('active', 'core'));
         $mform->setDefault('status', 1);
 
         $registeredhandlers = \tool_coursefilters\base_filter::get_registered_handlers();
