@@ -44,7 +44,10 @@ class feature extends tool_base {
 
         if ($this->is_enabled()) {
             $applied = manager::apply_highest_priority_filter($data, $cm);
-            if ($applied && !empty($data->modulefilters) && empty($data->modulefilters->is_replace_name)) {
+            $hasvisualembed = !empty($data->modulefilters->is_preview)
+                || !empty($data->modulefilters->is_html)
+                || !empty($data->modulefilters->is_iframe);
+            if ($applied && $hasvisualembed && empty($data->modulefilters->is_replace_name)) {
                 $data->modulefiltershtml = $this->render_template('modulefilters', $data->modulefilters);
             }
         }

@@ -178,7 +178,7 @@ class manager {
 
                 $options = $filter->display_options_arr;
 
-                if (!empty($options['ignore_display'])) {
+                if (!empty($options['ignore_display']) && !empty($mod->url)) {
                     $standardurl = new \moodle_url('/mod/' . $mod->modname . '/view.php', ['id' => $mod->id]);
                     $standardurlstr = $standardurl->out(false);
 
@@ -189,41 +189,34 @@ class manager {
                         unset($data->onclick);
                     }
 
-                    $clean_onclick = function(&$item) use (&$clean_onclick, $standardurlstr) {
-                        if (is_array($item)) {
-                            if (array_key_exists('onclick', $item)) {
-                                unset($item['onclick']);
-                            }
-                            if (array_key_exists('url', $item) && is_string($item['url'])) {
-                                $item['url'] = $standardurlstr;
-                            }
-                            if (isset($item['displayvalue']) && is_string($item['displayvalue'])) {
-                                $item['displayvalue'] = preg_replace('/onclick="[^"]*"/i', '', $item['displayvalue']);
-                            }
-                            foreach ($item as &$val) {
-                                if (is_array($val) || is_object($val)) {
-                                    $clean_onclick($val);
-                                }
-                            }
-                        } elseif (is_object($item)) {
-                            if (property_exists($item, 'onclick')) {
-                                unset($item->onclick);
-                            }
-                            if (property_exists($item, 'url') && is_string($item->url)) {
-                                $item->url = $standardurlstr;
-                            }
-                            if (property_exists($item, 'displayvalue') && is_string($item->displayvalue)) {
-                                $item->displayvalue = preg_replace('/onclick="[^"]*"/i', '', $item->displayvalue);
-                            }
-                            foreach (get_object_vars($item) as $key => $val) {
-                                if (is_array($val) || is_object($val)) {
-                                    $clean_onclick($item->$key);
-                                }
+                    if (isset($data->cmname) && is_array($data->cmname)) {
+                        unset($data->cmname['onclick']);
+                        if (array_key_exists('url', $data->cmname)) {
+                            $data->cmname['url'] = $standardurlstr;
+                        }
+                        if (isset($data->cmname['activityname']) && is_array($data->cmname['activityname'])) {
+                            unset($data->cmname['activityname']['onclick']);
+                            if (
+                                isset($data->cmname['activityname']['displayvalue']) &&
+                                is_string($data->cmname['activityname']['displayvalue'])
+                            ) {
+                                $displayvalue = preg_replace(
+                                    '/\sonclick="[^"]*"/i',
+                                    '',
+                                    $data->cmname['activityname']['displayvalue']
+                                );
+                                $displayvalue = preg_replace_callback(
+                                    '/(<a\b[^>]*\bhref=")[^"]*(")/i',
+                                    static function (array $matches) use ($standardurlstr): string {
+                                        return $matches[1] . s($standardurlstr) . $matches[2];
+                                    },
+                                    $displayvalue,
+                                    1
+                                );
+                                $data->cmname['activityname']['displayvalue'] = $displayvalue;
                             }
                         }
-                    };
-
-                    $clean_onclick($data);
+                    }
                 }
 
                 return true;

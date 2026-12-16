@@ -117,11 +117,7 @@ class mod_url extends base_filter {
 
         if (@preg_match($regex, $externalurl, $matches)) {
 
-            $html = $rule->template;
-
-            foreach ($matches as $key => $value) {
-                $html = str_replace(['{' . $key . '}', '$' . $key], s($value), $html);
-            }
+            $html = generic::interpolate_template($rule->template, $matches, true);
 
             $options = $rule->display_options_arr ?? [];
             $urlopts = $options['url'] ?? [];
@@ -138,17 +134,44 @@ class mod_url extends base_filter {
                 if ($modify_name && trim($html) !== '') {
                     $newname = $html;
                     if (@preg_match($regex, $mod->name)) {
-                        $newname = preg_replace($regex, $html, $mod->name);
+                        $replaced = preg_replace_callback(
+                            $regex,
+                            static function () use ($html): string {
+                                return $html;
+                            },
+                            $mod->name
+                        );
+                        if ($replaced !== null) {
+                            $newname = $replaced;
+                        }
                     }
                     generic::set_new_name($data, $mod, $newname);
                 }
 
                 if ($modify_desc) {
-                    if (isset($data->text)) {
-                        $data->text = preg_replace($regex, $html, $data->text);
+                    if (isset($data->text) && is_string($data->text)) {
+                        $replacedtext = preg_replace_callback(
+                            $regex,
+                            static function () use ($html): string {
+                                return $html;
+                            },
+                            $data->text
+                        );
+                        if ($replacedtext !== null) {
+                            $data->text = $replacedtext;
+                        }
                     }
-                    if (isset($data->altcontent)) {
-                        $data->altcontent = preg_replace($regex, $html, $data->altcontent);
+                    if (isset($data->altcontent) && is_string($data->altcontent)) {
+                        $replacedalt = preg_replace_callback(
+                            $regex,
+                            static function () use ($html): string {
+                                return $html;
+                            },
+                            $data->altcontent
+                        );
+                        if ($replacedalt !== null) {
+                            $data->altcontent = $replacedalt;
+                        }
                     }
                 }
 
@@ -163,34 +186,41 @@ class mod_url extends base_filter {
             }
 
             $align = $urlopts['align'] ?? 'center';
-            $width = $urlopts['width'] ?? '100%';
-
-            $alignstyle = match($align) {
-                'left' => 'margin-right: auto; text-align: left;',
-                'right' => 'margin-left: auto; text-align: right;',
-                default => 'margin: 0 auto; text-align: center;'
-            };
-
-            $widthstyle = (is_numeric($width)) ? $width . 'px' : $width;
-
-            $output = \html_writer::start_div('toolkit-filter-container', [
-                'style' => "max-width: {$widthstyle}; width: 100%; {$alignstyle}"
-            ]);
-
-            if ($replacetype === 'iframe') {
-                $output .= \html_writer::start_div('embed-responsive embed-responsive-16by9 my-2');
-                $output .= $html;
-                $output .= \html_writer::end_div();
-            } else {
-                $output .= $html;
+            $width = trim((string)($urlopts['width'] ?? '100%'));
+            if ($width === '') {
+                $width = '100%';
             }
 
-            $output .= \html_writer::end_div();
+            $marginstyle = match ($align) {
+                'left' => 'margin-left: 0; margin-right: auto;',
+                'right' => 'margin-left: auto; margin-right: 0;',
+                default => 'margin-left: auto; margin-right: auto;',
+            };
+
+            $widthstyle = is_numeric($width) ? $width . 'px' : $width;
+            $content = trim($html);
+
+            if ($replacetype === 'iframe') {
+                if (preg_match('/<iframe\b[^>]*\bsrc=["\']([^"\']+)["\']/i', $content, $srcmatch)) {
+                    $content = $srcmatch[1];
+                }
+                $content = html_entity_decode($content, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            } else if ($replacetype === 'preview') {
+                if (preg_match('/<img\b[^>]*\bsrc=["\']([^"\']+)["\']/i', $content, $srcmatch)) {
+                    $content = $srcmatch[1];
+                }
+                $content = html_entity_decode($content, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            }
 
             $data->modulefilters = (object)[
-                'content' => $output,
+                'content' => $content,
+                'is_preview' => ($replacetype === 'preview'),
+                'is_html' => ($replacetype === 'html'),
+                'is_iframe' => ($replacetype === 'iframe'),
+                'width' => $widthstyle,
+                'margin' => $marginstyle,
                 'hide_name' => !empty($urlopts['hide_name']),
-                'ignore_display' => $ignore_display
+                'ignore_display' => $ignore_display,
             ];
 
             return true;

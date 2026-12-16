@@ -20,18 +20,22 @@
 }}
 {{^is_replace_name}}
     <div class="custom-embed mt-2 module-filters-spawn"
-         style="grid-column: 2; width: 100%; max-width: {{{width}}}; {{{margin}}};">
+         style="grid-column: 2; width: 100%; max-width: {{width}}; {{margin}}">
 
         {{#is_preview}}
             <div style="width: 100%; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1); position: relative; background: #000; cursor: pointer;"
                  onclick="var link = this.closest('.activity-grid, .activity-item, .activityinstance, .activity, li').querySelector('a.aalink, a'); if(link) { link.click(); }">
-                <img src="{{{content}}}" alt="Preview" style="width: 100%; display: block;">
+                <img src="{{content}}" alt="Preview" style="width: 100%; display: block;">
             </div>
         {{/is_preview}}
 
         {{#is_html}}
-            <div style="cursor: pointer;"
-                 onclick="var link = this.closest('.activity-grid, .activity-item, .activityinstance, .activity, li').querySelector('a.aalink, a'); if(link) { link.click(); }">
+            <div {{^ignore_display}}style="cursor: pointer;"
+                 onclick="var link = this.closest('.activity-grid, .activity-item, .activityinstance, .activity, li').querySelector('a.aalink, a'); if(link) { link.click(); }"{{/ignore_display}}
+                 {{#ignore_display}}
+                 onmouseenter="if(!this.dataset.viewed){ var link = this.closest('.activity-grid, .activity-item, .activityinstance, .activity, li').querySelector('a.aalink, a'); if(link && link.href){ fetch(link.href); this.dataset.viewed = true; } }"
+                 ontouchstart="if(!this.dataset.viewed){ var link = this.closest('.activity-grid, .activity-item, .activityinstance, .activity, li').querySelector('a.aalink, a'); if(link && link.href){ fetch(link.href); this.dataset.viewed = true; } }"
+                 {{/ignore_display}}>
                 {{{content}}}
             </div>
         {{/is_html}}
@@ -42,7 +46,7 @@
                  onmouseenter="if(!this.dataset.viewed){ var link = this.closest('.activity-grid, .activity-item, .activityinstance, .activity, li').querySelector('a.aalink, a'); if(link && link.href){ fetch(link.href); this.dataset.viewed = true; } }"
                  ontouchstart="if(!this.dataset.viewed){ var link = this.closest('.activity-grid, .activity-item, .activityinstance, .activity, li').querySelector('a.aalink, a'); if(link && link.href){ fetch(link.href); this.dataset.viewed = true; } }"
                 {{/ignore_display}}>
-                <iframe src="{{{content}}}"
+                <iframe src="{{content}}"
                         style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                         allowfullscreen>
