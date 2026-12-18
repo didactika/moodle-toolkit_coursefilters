@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace tool_coursefilters\form;
+namespace local_toolkit_coursefilters\form;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -24,7 +24,7 @@ require_once($CFG->libdir . '/formslib.php');
 /**
  * Form to import filters from file.
  *
- * @package    tool_coursefilters
+ * @package    local_toolkit_coursefilters
  * @copyright  2026 Didactika.org
  * @author     Miguel Rivas Morantes <miguelrivasmorantes@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -37,7 +37,7 @@ class import_filters_form extends \moodleform {
         $mform->addElement(
             'header',
             'importheader',
-            \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:import_filters')
+            get_string('course_modules_filters:import_filters', 'local_toolkit_coursefilters')
         );
 
         $mform->addElement('filepicker', 'importfile', get_string('file'), null, [
@@ -46,14 +46,14 @@ class import_filters_form extends \moodleform {
         $mform->addRule('importfile', null, 'required', null, 'client');
 
         $options = [
-            'rename'    => \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:conflict_rename'),
-            'overwrite' => \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:conflict_overwrite'),
-            'skip'      => \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:conflict_skip'),
+            'rename'    => get_string('course_modules_filters:conflict_rename', 'local_toolkit_coursefilters'),
+            'overwrite' => get_string('course_modules_filters:conflict_overwrite', 'local_toolkit_coursefilters'),
+            'skip'      => get_string('course_modules_filters:conflict_skip', 'local_toolkit_coursefilters'),
         ];
         $mform->addElement(
             'select',
             'conflictaction',
-            \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:conflict_action'),
+            get_string('course_modules_filters:conflict_action', 'local_toolkit_coursefilters'),
             $options
         );
         $mform->setDefault('conflictaction', 'rename');

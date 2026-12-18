@@ -1,0 +1,290 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_toolkit_coursefilters/settings/manage
+
+    Manage course module filters administration page.
+
+    Example context (json):
+    {
+        "manageurl": "/local/toolkit_coursefilters/settings/manage.php",
+        "addurl": "/local/toolkit_coursefilters/settings/edit.php",
+        "importurl": "/local/toolkit_coursefilters/settings/import.php",
+        "exporturl": "/local/toolkit_coursefilters/settings/export.php",
+        "exportallurl": "/local/toolkit_coursefilters/settings/export.php?all=1&sesskey=abc",
+        "sesskey": "abc",
+        "isdisabled": false,
+        "hasfilters": true,
+        "filtercount": 1,
+        "selectedcounttemplate": "{$a} filters selected",
+        "bulkconfirmmsg": "Delete selected filters?",
+        "filters": [
+            {
+                "id": 1,
+                "name": "Viteca Embed",
+                "isenabled": true,
+                "hasmodules": true,
+                "modnames": "URL",
+                "matchpattern": "/viteca/",
+                "draglabel": "Drag to reorder Viteca Embed",
+                "togglelabel": "Disable",
+                "toggleicon": "t/hide",
+                "toggleurl": "/local/toolkit_coursefilters/settings/manage.php?action=toggle&id=1&sesskey=abc",
+                "editurl": "/local/toolkit_coursefilters/settings/edit.php?id=1",
+                "exporturl": "/local/toolkit_coursefilters/settings/export.php?id=1&sesskey=abc",
+                "deleteurl": "/local/toolkit_coursefilters/settings/manage.php?action=delete&id=1&sesskey=abc",
+                "confirmitemmsg": "Are you sure you want to delete Viteca Embed?"
+            }
+        ]
+    }
+}}
+<div class="ftk">
+    <header data-region="page-header">
+        <div class="ftk-header-row">
+            <div class="ftk-header-main">
+                <span class="icon-box" aria-hidden="true">{{#pix}}i/filter, core{{/pix}}</span>
+                <div>
+                    <div class="ftk-title-row">
+                        <h2 class="h4 ftk-title">{{#str}}course_modules_filters:course_filters, local_toolkit_coursefilters{{/str}}</h2>
+                        {{#hasfilters}}
+                            <span class="badge badge-pill badge-secondary">{{filtercount}}</span>
+                        {{/hasfilters}}
+                    </div>
+                    <p class="ftk-subtitle">{{#str}}course_modules_filters:filter_management_desc, local_toolkit_coursefilters{{/str}}</p>
+                </div>
+            </div>
+            <div class="ftk-header-actions">
+                <a href="{{importurl}}" class="btn btn-outline-secondary d-inline-flex align-items-center">
+                    {{#pix}}i/import, core{{/pix}}{{#str}}import, core{{/str}}
+                </a>
+                {{#hasfilters}}
+                    <a href="{{exportallurl}}" class="btn btn-outline-secondary d-inline-flex align-items-center">
+                        {{#pix}}i/export, core{{/pix}}{{#str}}course_modules_filters:export_all, local_toolkit_coursefilters{{/str}}
+                    </a>
+                {{/hasfilters}}
+                <a href="{{addurl}}" class="btn btn-primary d-inline-flex align-items-center">
+                    {{#pix}}t/add, core{{/pix}}{{#str}}course_modules_filters:addnewfilter, local_toolkit_coursefilters{{/str}}
+                </a>
+            </div>
+        </div>
+    </header>
+
+    {{#isdisabled}}
+        <div class="alert alert-warning ftk-alert-rich mb-0" role="alert">
+            <span class="icon-box" aria-hidden="true">{{#pix}}i/warning, core{{/pix}}</span>
+            <div class="ftk-alert-body">{{#str}}course_modules_filters:filter_disabled_warning, local_toolkit_coursefilters{{/str}}</div>
+        </div>
+    {{/isdisabled}}
+
+    {{^hasfilters}}
+        <section class="card">
+            <div class="ftk-empty-dashed" data-region="empty">
+                <span class="icon-box" aria-hidden="true">{{#pix}}i/filter, core{{/pix}}</span>
+                <p class="ftk-empty-title">{{#str}}course_modules_filters:nofilters, local_toolkit_coursefilters{{/str}}</p>
+            </div>
+        </section>
+    {{/hasfilters}}
+
+    {{#hasfilters}}
+        <section class="card">
+            <form method="post"
+                  action="{{manageurl}}"
+                  id="filters-manage-form"
+                  data-selected-template="{{selectedcounttemplate}}">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+
+                <div class="card-header d-none align-items-center justify-content-between flex-wrap" id="bulk-actions-container">
+                    <span class="font-weight-bold" id="bulk-count-display">{{initialselectedcount}}</span>
+                    <div class="ftk-actions">
+                        <button type="submit"
+                                name="action"
+                                value="bulk_enable"
+                                id="bulk-enable-btn"
+                                class="btn btn-sm btn-outline-primary d-none align-items-center">
+                            {{#pix}}t/show, core{{/pix}}{{#str}}enable, core{{/str}}
+                        </button>
+                        <button type="submit"
+                                name="action"
+                                value="bulk_disable"
+                                id="bulk-disable-btn"
+                                class="btn btn-sm btn-outline-secondary d-none align-items-center">
+                            {{#pix}}t/hide, core{{/pix}}{{#str}}disable, core{{/str}}
+                        </button>
+                        <button type="submit"
+                                formaction="{{exporturl}}"
+                                class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center">
+                            {{#pix}}i/export, core{{/pix}}{{#str}}export, core_grades{{/str}}
+                        </button>
+                        <button type="submit"
+                                name="action"
+                                value="bulk_delete"
+                                class="btn btn-sm btn-danger d-inline-flex align-items-center"
+                                data-modal="confirmation"
+                                data-modal-type="delete"
+                                data-modal-title="{{#str}}confirm, core{{/str}}"
+                                data-modal-content="{{bulkconfirmmsg}}"
+                                data-modal-yes-button="{{#str}}delete, core{{/str}}">
+                            {{#pix}}t/delete, core{{/pix}}{{#str}}delete, core{{/str}}
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0"
+                           data-reorder-table="1"
+                           data-reorder-url="{{manageurl}}"
+                           data-reorder-sesskey="{{sesskey}}"
+                           data-reorder-action="reorder_filters"
+                           data-reorder-field="order[]">
+                        <thead>
+                            <tr>
+                                <th class="text-center" scope="col" data-column="drag">
+                                    <span class="sr-only">{{#str}}role_views_order_actions, format_toolkit{{/str}}</span>
+                                </th>
+                                <th class="text-center" scope="col">
+                                    <input type="checkbox" id="select-all-filters" aria-label="{{#str}}selectall, core{{/str}}">
+                                </th>
+                                <th class="text-left" scope="col">{{#str}}course_modules_filters:filter_name, local_toolkit_coursefilters{{/str}}</th>
+                                <th class="text-left" scope="col">{{#str}}course_modules_filters:target_modules, local_toolkit_coursefilters{{/str}}</th>
+                                <th class="text-left" scope="col">{{#str}}course_modules_filters:filter_match_pattern, local_toolkit_coursefilters{{/str}}</th>
+                                <th class="text-right" scope="col" data-column="actions">{{#str}}actions, core{{/str}}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{#filters}}
+                                <tr data-drag-row="1" data-item-id="{{id}}"{{^isenabled}} class="dimmed_text"{{/isenabled}}>
+                                    <td class="text-center" data-column="drag">
+                                        <button type="button"
+                                                class="btn btn-link btn-icon btn-sm ftk-drag-handle"
+                                                title="{{draglabel}}"
+                                                aria-label="{{draglabel}}">
+                                            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                                                <circle cx="5.5" cy="3.5" r="1.35"/><circle cx="10.5" cy="3.5" r="1.35"/>
+                                                <circle cx="5.5" cy="8" r="1.35"/><circle cx="10.5" cy="8" r="1.35"/>
+                                                <circle cx="5.5" cy="12.5" r="1.35"/><circle cx="10.5" cy="12.5" r="1.35"/>
+                                            </svg>
+                                        </button>
+                                    </td>
+                                    <td class="text-center">
+                                        <input type="checkbox"
+                                               name="ids[]"
+                                               value="{{id}}"
+                                               class="filter-select"
+                                               data-status="{{#isenabled}}1{{/isenabled}}{{^isenabled}}0{{/isenabled}}"
+                                               aria-label="{{name}}">
+                                    </td>
+                                    <td class="text-left">
+                                        <strong>{{name}}</strong>
+                                    </td>
+                                    <td class="text-left">
+                                        {{#hasmodules}}{{modnames}}{{/hasmodules}}
+                                        {{^hasmodules}}<em class="text-muted">{{#str}}none, core{{/str}}</em>{{/hasmodules}}
+                                    </td>
+                                    <td class="text-left">
+                                        <code class="ftk-code">{{matchpattern}}</code>
+                                    </td>
+                                    <td class="text-right" data-column="actions">
+                                        <span class="d-inline-flex align-items-center flex-nowrap">
+                                            <a href="{{toggleurl}}"
+                                               class="btn btn-link btn-icon btn-sm"
+                                               title="{{togglelabel}}"
+                                               aria-label="{{togglelabel}}">
+                                                {{#isenabled}}
+                                                    {{#pix}}t/hide, core, {{togglelabel}}{{/pix}}
+                                                {{/isenabled}}
+                                                {{^isenabled}}
+                                                    {{#pix}}t/show, core, {{togglelabel}}{{/pix}}
+                                                {{/isenabled}}
+                                            </a>
+                                            <a href="{{editurl}}"
+                                               class="btn btn-link btn-icon btn-sm"
+                                               title="{{#str}}edit, core{{/str}}"
+                                               aria-label="{{#str}}edit, core{{/str}}">
+                                                {{#pix}}t/edit, core, {{#str}}edit, core{{/str}}{{/pix}}
+                                            </a>
+                                            <a href="{{exporturl}}"
+                                               class="btn btn-link btn-icon btn-sm"
+                                               title="{{#str}}export, core_grades{{/str}}"
+                                               aria-label="{{#str}}export, core_grades{{/str}}">
+                                                {{#pix}}i/export, core, {{#str}}export, core_grades{{/str}}{{/pix}}
+                                            </a>
+                                            <a href="{{deleteurl}}"
+                                               class="btn btn-link btn-icon btn-sm text-danger"
+                                               title="{{#str}}delete, core{{/str}}"
+                                               aria-label="{{#str}}delete, core{{/str}}"
+                                               data-modal="confirmation"
+                                               data-modal-type="delete"
+                                               data-modal-title="{{#str}}confirm, core{{/str}}"
+                                               data-modal-content="{{confirmitemmsg}}"
+                                               data-modal-yes-button="{{#str}}delete, core{{/str}}"
+                                               data-modal-destination="{{deleteurl}}">
+                                                {{#pix}}t/delete, core, {{#str}}delete, core{{/str}}{{/pix}}
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                            {{/filters}}
+                        </tbody>
+                    </table>
+                </div>
+            </form>
+        </section>
+    {{/hasfilters}}
+</div>
+{{#hasfilters}}
+{{#js}}
+(function() {
+    var form = document.getElementById('filters-manage-form');
+    if (!form) {
+        return;
+    }
+    var countTemplate = form.dataset.selectedTemplate || '{$a}';
+    form.addEventListener('change', function(e) {
+        if (e.target && e.target.id === 'select-all-filters') {
+            form.querySelectorAll('.filter-select').forEach(function(c) {
+                c.checked = e.target.checked;
+            });
+        }
+        var chk = Array.from(form.querySelectorAll('.filter-select:checked'));
+        var container = document.getElementById('bulk-actions-container');
+        if (container) {
+            container.className = chk.length
+                ? 'card-header d-flex align-items-center justify-content-between flex-wrap'
+                : 'card-header d-none align-items-center justify-content-between flex-wrap';
+        }
+        if (chk.length) {
+            var display = document.getElementById('bulk-count-display');
+            if (display) {
+                display.textContent = countTemplate.replace('{$a}', chk.length);
+            }
+            var enableBtn = document.getElementById('bulk-enable-btn');
+            if (enableBtn) {
+                enableBtn.className = chk.some(function(c) { return c.dataset.status == '0'; })
+                    ? 'btn btn-sm btn-outline-primary d-inline-flex align-items-center'
+                    : 'd-none';
+            }
+            var disableBtn = document.getElementById('bulk-disable-btn');
+            if (disableBtn) {
+                disableBtn.className = chk.some(function(c) { return c.dataset.status == '1'; })
+                    ? 'btn btn-sm btn-outline-secondary d-inline-flex align-items-center'
+                    : 'd-none';
+            }
+        }
+    });
+})();
+{{/js}}
+{{/hasfilters}}

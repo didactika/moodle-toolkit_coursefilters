@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Version information for tool_coursefilters.
+ * Version information for local_toolkit_coursefilters.
  *
- * @package    tool_coursefilters
+ * @package    local_toolkit_coursefilters
  * @copyright  2026 Didactika.org
  * @author     Maikol Toyo <maikoladriantoyoroque@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -25,12 +25,12 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version   = 2026112400;        // The current plugin version (Date: YYYYMMDDXX).
+$plugin->version   = 2026121700;        // The current plugin version (Date: YYYYMMDDXX).
 $plugin->requires  = 2024100700;        // Requires Moodle 4.5.
-$plugin->component = 'tool_coursefilters'; // Full name of the plugin (frankenstyle).
+$plugin->component = 'local_toolkit_coursefilters'; // Full name of the plugin (frankenstyle).
 $plugin->supported = [405, 405];
 $plugin->maturity  = MATURITY_ALPHA;
 $plugin->release   = '0.1.0-m405';
 $plugin->dependencies = [
-    'format_toolkit' => 2026120300,
+    'format_toolkit' => 2026121700,
 ];

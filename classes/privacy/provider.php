@@ -15,21 +15,21 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Privacy Subsystem implementation for tool_coursefilters.
+ * Privacy Subsystem implementation for local_toolkit_coursefilters.
  *
- * @package    tool_coursefilters
+ * @package    local_toolkit_coursefilters
  * @copyright  2026 Didactika.org
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace tool_coursefilters\privacy;
+namespace local_toolkit_coursefilters\privacy;
 
 use core_privacy\local\metadata\null_provider;
 
 /**
- * Privacy Subsystem for tool_coursefilters implementing null_provider.
+ * Privacy Subsystem for local_toolkit_coursefilters implementing null_provider.
  *
- * @package    tool_coursefilters
+ * @package    local_toolkit_coursefilters
  * @copyright  2026 Didactika.org
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

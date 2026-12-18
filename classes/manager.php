@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace tool_coursefilters;
+namespace local_toolkit_coursefilters;
 
 /**
  * Manager for the unified management and execution of Course Filters.
  *
- * @package    tool_coursefilters
+ * @package    local_toolkit_coursefilters
  * @copyright  2026 Didactika.org
  * @author     Miguel Rivas Morantes <miguelrivasmorantes@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -30,24 +30,13 @@ class manager {
     protected static $allfilters = null;
     /** @var array|null Static cache for active filters */
     protected static $activefilters = null;
-    /** @var string|null Cached table name */
-    protected static $tablename = null;
+    /** @var string Database table name */
+    protected static $tablename = 'local_toolkit_coursefilters';
 
     /**
-     * Resolves the canonical table name tool_coursefilters, ensuring the schema exists.
+     * Resolves the canonical table name local_toolkit_coursefilters.
      */
     public static function get_table_name(): string {
-        global $DB;
-        if (self::$tablename !== null) {
-            return self::$tablename;
-        }
-
-        $dbman = $DB->get_manager();
-        if (!$dbman->table_exists('tool_coursefilters')) {
-            \format_toolkit\features\feature_manager::ensure_feature_tables('tool_coursefilters', true);
-        }
-
-        self::$tablename = 'tool_coursefilters';
         return self::$tablename;
     }
 
@@ -55,11 +44,7 @@ class manager {
      * Helper to get the cache instance.
      */
     protected static function get_cache(): \cache {
-        try {
-            return \cache::make('tool_coursefilters', 'coursefilters');
-        } catch (\Exception $e) {
-            return \cache::make_from_params(\cache_store::MODE_APPLICATION, 'tool_coursefilters', 'coursefilters');
-        }
+        return \cache::make('local_toolkit_coursefilters', 'coursefilters');
     }
 
     /**

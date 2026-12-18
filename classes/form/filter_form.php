@@ -14,9 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace tool_coursefilters\form;
-
-use format_toolkit\features\lang_manager;
+namespace local_toolkit_coursefilters\form;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -26,7 +24,7 @@ require_once($CFG->libdir . '/formslib.php');
 /**
  * Form to create and edit filter rules.
  *
- * @package    tool_coursefilters
+ * @package    local_toolkit_coursefilters
  * @copyright  2026 Didactika.org
  * @author     Miguel Rivas Morantes <miguelrivasmorantes@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -41,13 +39,13 @@ class filter_form extends \moodleform {
         $mform->addElement('hidden', 'id');
         $mform->setType('id', PARAM_INT);
 
-        $mform->addElement('header', 'general', lang_manager::get_string('tool_coursefilters', 'course_modules_filters:filter_configuration'));
+        $mform->addElement('header', 'general', get_string('course_modules_filters:filter_configuration', 'local_toolkit_coursefilters'));
 
-        $mform->addElement('text', 'name', lang_manager::get_string('tool_coursefilters', 'course_modules_filters:filter_name'), ['size' => '50']);
+        $mform->addElement('text', 'name', get_string('course_modules_filters:filter_name', 'local_toolkit_coursefilters'), ['size' => '50']);
         $mform->setType('name', PARAM_TEXT);
         $mform->addRule('name', get_string('required'), 'required', null, 'client');
 
-        $mform->addElement('text', 'match_pattern', lang_manager::get_string('tool_coursefilters', 'course_modules_filters:filter_match_pattern'), ['size' => '60']);
+        $mform->addElement('text', 'match_pattern', get_string('course_modules_filters:filter_match_pattern', 'local_toolkit_coursefilters'), ['size' => '60']);
         $mform->setType('match_pattern', PARAM_RAW);
         $mform->addElement(
             'static',
@@ -55,7 +53,7 @@ class filter_form extends \moodleform {
             '',
             \html_writer::tag(
                 'small',
-                s(lang_manager::get_string('tool_coursefilters', 'course_modules_filters:filter_match_pattern_help')),
+                s(get_string('course_modules_filters:filter_match_pattern_help', 'local_toolkit_coursefilters')),
                 ['class' => 'form-text text-muted']
             )
         );
@@ -66,18 +64,18 @@ class filter_form extends \moodleform {
         foreach ($allmodules as $modname => $unused) {
             $moduleoptions[$modname] = get_string('modulename', 'mod_' . $modname);
         }
-        $mform->addElement('select', 'target_modules', lang_manager::get_string('tool_coursefilters', 'course_modules_filters:target_modules'), $moduleoptions);
+        $mform->addElement('select', 'target_modules', get_string('course_modules_filters:target_modules', 'local_toolkit_coursefilters'), $moduleoptions);
         $mform->getElement('target_modules')->setMultiple(true);
 
         $fieldoptions = [
             'name'        => get_string('name', 'core'),
             'description' => get_string('description', 'core'),
         ];
-        $mform->addElement('select', 'target_fields', lang_manager::get_string('tool_coursefilters', 'course_modules_filters:target_fields'), $fieldoptions);
+        $mform->addElement('select', 'target_fields', get_string('course_modules_filters:target_fields', 'local_toolkit_coursefilters'), $fieldoptions);
         $mform->getElement('target_fields')->setMultiple(true);
         $mform->setDefault('target_fields', ['name', 'description']);
 
-        $mform->addElement('textarea', 'template', lang_manager::get_string('tool_coursefilters', 'course_modules_filters:filter_template'), ['rows' => 4, 'cols' => 60]);
+        $mform->addElement('textarea', 'template', get_string('course_modules_filters:filter_template', 'local_toolkit_coursefilters'), ['rows' => 4, 'cols' => 60]);
         $mform->setType('template', PARAM_RAW);
         $mform->addElement(
             'static',
@@ -85,26 +83,26 @@ class filter_form extends \moodleform {
             '',
             \html_writer::tag(
                 'small',
-                s(lang_manager::get_string('tool_coursefilters', 'course_modules_filters:filter_template_help')),
+                s(get_string('course_modules_filters:filter_template_help', 'local_toolkit_coursefilters')),
                 ['class' => 'form-text text-muted']
             )
         );
         $mform->addRule('template', get_string('required'), 'required', null, 'client');
 
-        $mform->addElement('advcheckbox', 'ignore_display', lang_manager::get_string('tool_coursefilters', 'course_modules_filters:ignore_display'));
+        $mform->addElement('advcheckbox', 'ignore_display', get_string('course_modules_filters:ignore_display', 'local_toolkit_coursefilters'));
         $mform->setDefault('ignore_display', 0);
 
-        $mform->addElement('advcheckbox', 'status', lang_manager::get_string('tool_coursefilters', 'course_modules_filters:filter_status'), get_string('active', 'core'));
+        $mform->addElement('advcheckbox', 'status', get_string('course_modules_filters:filter_status', 'local_toolkit_coursefilters'), get_string('active', 'core'));
         $mform->setDefault('status', 1);
 
-        $registeredhandlers = \tool_coursefilters\base_filter::get_registered_handlers();
+        $registeredhandlers = \local_toolkit_coursefilters\base_filter::get_registered_handlers();
         foreach ($registeredhandlers as $handlerclass) {
             $handlerclass::add_form_fields($mform);
         }
 
-        $mform->addElement('header', 'test_header', lang_manager::get_string('tool_coursefilters', 'course_modules_filters:test_header'));
-        $mform->addElement('static', 'test_desc', '', lang_manager::get_string('tool_coursefilters', 'course_modules_filters:test_desc'));
-        $mform->addElement('text', 'test_input', lang_manager::get_string('tool_coursefilters', 'course_modules_filters:test_input'), ['size' => 60]);
+        $mform->addElement('header', 'test_header', get_string('course_modules_filters:test_header', 'local_toolkit_coursefilters'));
+        $mform->addElement('static', 'test_desc', '', get_string('course_modules_filters:test_desc', 'local_toolkit_coursefilters'));
+        $mform->addElement('text', 'test_input', get_string('course_modules_filters:test_input', 'local_toolkit_coursefilters'), ['size' => 60]);
         $mform->setType('test_input', PARAM_RAW);
 
         $previewhtml = \html_writer::div(
@@ -114,7 +112,7 @@ class filter_form extends \moodleform {
                     'icon-box',
                     ['aria-hidden' => 'true']
                 ) . \html_writer::div(
-                    s(lang_manager::get_string('tool_coursefilters', 'course_modules_filters:test_initial')),
+                    s(get_string('course_modules_filters:test_initial', 'local_toolkit_coursefilters')),
                     'ftk-alert-body'
                 ),
                 'alert alert-light ftk-alert-rich mb-0',
@@ -141,14 +139,13 @@ class filter_form extends \moodleform {
         $PAGE->requires->js_amd_inline($togglejs);
 
         $previewstrings = [
-            'waiting' => lang_manager::get_string('tool_coursefilters', 'course_modules_filters:test_waiting'),
-            'success' => lang_manager::get_string('tool_coursefilters', 'course_modules_filters:test_success'),
-            'nomatch' => lang_manager::get_string('tool_coursefilters', 'course_modules_filters:test_nomatch'),
-            'error'   => lang_manager::get_string('tool_coursefilters', 'course_modules_filters:test_error'),
+            'waiting' => get_string('course_modules_filters:test_waiting', 'local_toolkit_coursefilters'),
+            'success' => get_string('course_modules_filters:test_success', 'local_toolkit_coursefilters'),
+            'nomatch' => get_string('course_modules_filters:test_nomatch', 'local_toolkit_coursefilters'),
+            'error'   => get_string('course_modules_filters:test_error', 'local_toolkit_coursefilters'),
         ];
 
-        \tool_coursefilters\feature::register_amd();
-        $PAGE->requires->js_call_amd('tool_coursefilters/rule_edition_preview', 'init', [$previewstrings]);
+        $PAGE->requires->js_call_amd('local_toolkit_coursefilters/rule_edition_preview', 'init', [$previewstrings]);
 
         $this->add_action_buttons(true, get_string('savechanges'));
     }
@@ -196,7 +193,7 @@ class filter_form extends \moodleform {
             $testregex = '#' . str_replace('#', '\#', $data['match_pattern']) . '#iu';
 
             if (@preg_match($testregex, '') === false) {
-                $errors['match_pattern'] = lang_manager::get_string('tool_coursefilters', 'course_modules_filters:invalidregex');
+                $errors['match_pattern'] = get_string('course_modules_filters:invalidregex', 'local_toolkit_coursefilters');
             }
         }
 
@@ -219,7 +216,7 @@ class filter_form extends \moodleform {
             $displayoptions['ignore_display'] = !empty($data->ignore_display) ? 1 : 0;
 
             $data->target_modules_array = $targetmodules;
-            $registeredhandlers = \tool_coursefilters\base_filter::get_registered_handlers();
+            $registeredhandlers = \local_toolkit_coursefilters\base_filter::get_registered_handlers();
             foreach ($registeredhandlers as $handlerclass) {
                 $handlerclass::prepare_data_for_db($data, $displayoptions);
             }

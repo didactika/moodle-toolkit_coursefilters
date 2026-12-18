@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace tool_coursefilters;
+namespace local_toolkit_coursefilters;
 
 /**
  * Filter handler specialized for mod_url (URLs, videos, iframes, previews).
  *
- * @package    tool_coursefilters
+ * @package    local_toolkit_coursefilters
  * @copyright  2026 Didactika.org
  * @author     Miguel Rivas Morantes <miguelrivasmorantes@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -33,19 +33,19 @@ class mod_url extends base_filter {
         $mform->addElement(
             'header',
             'url_options',
-            \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:url_options')
+            get_string('course_modules_filters:url_options', 'local_toolkit_coursefilters')
         );
 
         $replaceoptions = [
-            'preview'      => \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:type_preview'),
-            'html'         => \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:type_html'),
-            'iframe'       => \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:type_iframe_embed'),
-            'replace_name' => \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:type_replace_name'),
+            'preview'      => get_string('course_modules_filters:type_preview', 'local_toolkit_coursefilters'),
+            'html'         => get_string('course_modules_filters:type_html', 'local_toolkit_coursefilters'),
+            'iframe'       => get_string('course_modules_filters:type_iframe_embed', 'local_toolkit_coursefilters'),
+            'replace_name' => get_string('course_modules_filters:type_replace_name', 'local_toolkit_coursefilters'),
         ];
         $mform->addElement(
             'select',
             'url_replace_type',
-            \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:filter_replace_type'),
+            get_string('course_modules_filters:filter_replace_type', 'local_toolkit_coursefilters'),
             $replaceoptions
         );
         $mform->setDefault('url_replace_type', 'preview');
@@ -53,19 +53,19 @@ class mod_url extends base_filter {
         $mform->addElement(
             'advcheckbox',
             'url_hide_name',
-            \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:hide_name')
+            get_string('course_modules_filters:hide_name', 'local_toolkit_coursefilters')
         );
         $mform->setDefault('url_hide_name', 0);
 
         $alignoptions = [
             'left'   => get_string('left', 'core_editor'),
-            'center' => \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:align_center'),
+            'center' => get_string('course_modules_filters:align_center', 'local_toolkit_coursefilters'),
             'right'  => get_string('right', 'core_editor'),
         ];
         $mform->addElement(
             'select',
             'url_align',
-            \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:align'),
+            get_string('course_modules_filters:align', 'local_toolkit_coursefilters'),
             $alignoptions
         );
         $mform->setDefault('url_align', 'center');
@@ -73,7 +73,7 @@ class mod_url extends base_filter {
         $mform->addElement(
             'text',
             'url_width',
-            \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:width')
+            get_string('course_modules_filters:width', 'local_toolkit_coursefilters')
         );
         $mform->setType('url_width', PARAM_TEXT);
         $mform->setDefault('url_width', '100%');

@@ -14,14 +14,12 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace tool_coursefilters;
-
-use tool_coursefilters\manager;
+namespace local_toolkit_coursefilters;
 
 /**
  * Manager for importing filters from YAML files.
  *
- * @package    tool_coursefilters
+ * @package    local_toolkit_coursefilters
  * @copyright  2026 Didactika.org
  * @author     Miguel Rivas Morantes <miguelrivasmorantes@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -144,7 +142,7 @@ class import_manager {
         }
 
         if (empty($data)) {
-            $results['errors'][] = \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:invalid_yaml_file');
+            $results['errors'][] = get_string('course_modules_filters:invalid_yaml_file', 'local_toolkit_coursefilters');
             return $results;
         }
 
@@ -154,9 +152,9 @@ class import_manager {
             $itemnum = $index + 1;
 
             if (empty($item['name']) || empty($item['match_pattern']) || empty($item['template'])) {
-                $results['errors'][] = \format_toolkit\features\lang_manager::get_string(
-                    'tool_coursefilters',
+                $results['errors'][] = get_string(
                     'course_modules_filters:item_missing_required_fields',
+                    'local_toolkit_coursefilters',
                     $itemnum
                 );
                 continue;

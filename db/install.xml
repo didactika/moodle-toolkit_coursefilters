@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="course/format/toolkit/tool/coursefilters/db" VERSION="20261124" COMMENT="XMLDB file for Moodle tool_coursefilters"
+<XMLDB PATH="local/toolkit_coursefilters/db" VERSION="20261217" COMMENT="XMLDB file for Moodle local_toolkit_coursefilters"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-       xsi:noNamespaceSchemaLocation="../../../../../../lib/xmldb/xmldb.xsd"
+       xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd"
 >
     <TABLES>
-        <TABLE NAME="tool_coursefilters" COMMENT="Content and URL replacement rules for course modules">
+        <TABLE NAME="local_toolkit_coursefilters" COMMENT="Content and URL replacement rules for course modules">
             <FIELDS>
                 <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" COMMENT="Primary key for this table"/>
                 <FIELD NAME="name" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="Descriptive name of the rule"/>
@@ -19,7 +19,7 @@
                 <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Timestamp of when the record was last modified"/>
             </FIELDS>
             <KEYS>
-                <KEY NAME="primary" TYPE="primary" FIELDS="id" COMMENT="Primary key for tool_coursefilters"/>
+                <KEY NAME="primary" TYPE="primary" FIELDS="id" COMMENT="Primary key for local_toolkit_coursefilters"/>
             </KEYS>
         </TABLE>
     </TABLES>

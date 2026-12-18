@@ -14,17 +14,16 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace tool_coursefilters;
+namespace local_toolkit_coursefilters;
 
 use format_toolkit\features\tool_base;
-use format_toolkit\features\feature_manager;
 use stdClass;
 use cm_info;
 
 /**
- * Main feature class for tool_coursefilters.
+ * Main feature class for local_toolkit_coursefilters.
  *
- * @package    tool_coursefilters
+ * @package    local_toolkit_coursefilters
  * @copyright  2026 Didactika.org
  * @author     Maikol Toyo <maikoladriantoyoroque@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -54,29 +53,6 @@ class feature extends tool_base {
     }
 
     /**
-     * Registers require.js paths for tool_coursefilters AMD modules.
-     */
-    public static function register_amd(): void {
-        global $CFG, $PAGE;
-
-        $dir = feature_manager::get_component_directory('tool_coursefilters');
-        if ($dir && strpos($dir, $CFG->dirroot) === 0) {
-            $rel = substr($dir, strlen($CFG->dirroot)) . '/amd/build';
-            $amdurl = new \moodle_url($rel);
-        } else {
-            $amdurl = new \moodle_url('/course/format/toolkit/tool/coursefilters/amd/build');
-        }
-
-        $PAGE->requires->js_amd_inline("
-            require.config({
-                paths: {
-                    'tool_coursefilters/rule_edition_preview': '{$amdurl->out(false)}/rule_edition_preview.min'
-                }
-            });
-        ");
-    }
-
-    /**
      * Returns administrative settings links for course filters.
      *
      * @return array
@@ -84,7 +60,7 @@ class feature extends tool_base {
     public function get_settings_links(): array {
         return [
             [
-                'url' => new \moodle_url('/course/format/toolkit/tool/coursefilters/settings/manage.php'),
+                'url' => new \moodle_url('/local/toolkit_coursefilters/settings/manage.php'),
                 'title' => $this->get_string('course_modules_filters:course_filters'),
             ],
         ];

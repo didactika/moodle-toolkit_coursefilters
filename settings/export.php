@@ -17,24 +17,23 @@
 /**
  * Export course module filters in YAML format.
  *
- * @package    tool_coursefilters
+ * @package    local_toolkit_coursefilters
  * @copyright  2026 Didactika.org
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-require_once(__DIR__ . '/../../../../../../config.php');
+require_once(__DIR__ . '/../../../config.php');
 require_once($CFG->libdir . '/adminlib.php');
-require_once($CFG->dirroot . '/course/format/toolkit/lib.php');
 
-admin_externalpage_setup('tool_coursefilters');
-$PAGE->set_pagetype('admin-setting-tool_coursefilters');
+admin_externalpage_setup('local_toolkit_coursefilters');
+$PAGE->set_pagetype('admin-setting-local_toolkit_coursefilters');
 require_sesskey();
 
 $id = optional_param('id', 0, PARAM_INT);
 $all = optional_param('all', 0, PARAM_INT);
 $ids = optional_param_array('ids', [], PARAM_INT);
 
-$exporter = new \tool_coursefilters\export_manager();
+$exporter = new \local_toolkit_coursefilters\export_manager();
 
 if ($id) {
     $result = $exporter->export_single_filter($id);
@@ -43,15 +42,15 @@ if ($id) {
 } elseif (!empty($ids)) {
     $result = $exporter->export_bulk_filters($ids);
 } else {
-    redirect(new moodle_url('/course/format/toolkit/tool/coursefilters/settings/manage.php'));
+    redirect(new moodle_url('/local/toolkit_coursefilters/settings/manage.php'));
 }
 
 if ($result) {
     send_temp_file($result['path'], $result['name']);
 } else {
     redirect(
-        new moodle_url('/course/format/toolkit/tool/coursefilters/settings/manage.php'),
-        \format_toolkit\features\lang_manager::get_string('tool_coursefilters', 'course_modules_filters:nofilters'),
+        new moodle_url('/local/toolkit_coursefilters/settings/manage.php'),
+        get_string('course_modules_filters:nofilters', 'local_toolkit_coursefilters'),
         null,
         \core\output\notification::NOTIFY_WARNING
     );

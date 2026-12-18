@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace tool_coursefilters;
+namespace local_toolkit_coursefilters;
 
 /**
  * Abstract class for module-specific filter handlers.
  *
- * @package    tool_coursefilters
+ * @package    local_toolkit_coursefilters
  * @copyright  2026 Didactika.org
  * @author     Miguel Rivas Morantes <miguelrivasmorantes@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -32,7 +32,7 @@ abstract class base_filter {
      */
     public static function get_registered_handlers(): array {
         return [
-            'url' => \tool_coursefilters\mod_url::class,
+            'url' => \local_toolkit_coursefilters\mod_url::class,
         ];
     }
 

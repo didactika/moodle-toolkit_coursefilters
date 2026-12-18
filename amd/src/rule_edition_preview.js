@@ -16,7 +16,7 @@
 /**
  * Javascript for live preview of regex rules in tool_coursefilters.
  *
- * @module     tool_coursefilters/rule_edition_preview
+ * @module     local_toolkit_coursefilters/rule_edition_preview
  * @copyright  2026 Didactika.org
  * @author     Miguel Rivas Morantes <miguelrivasmorantes@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
